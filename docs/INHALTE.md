@@ -79,3 +79,11 @@ In der App unter **Mehr → Inhalte → Inhaltsdateien laden** eine oder mehrere
 
 ## IDs
 `<fach>-<c|q|s>-<nummer>` in Kleinbuchstaben, z. B. `ust-q-014`. IDs nie ändern, sonst geht der Lernstand zu dieser Karte verloren.
+
+## Übernommene Inhalte
+Einträge mit `"von": "FT"` stammen mit Zustimmung des Autors aus dem Finanzwirt-Trainer (IDs `ft-…`). Sie werden im privaten Inhalts-Repository mit `tools/import_ft.py` erzeugt: nicht von Hand ändern, sondern `import/korrekturen.json` ergänzen und das Skript neu ausführen. Bei ihnen darf `warum` fehlen. `"art": "norm"` kennzeichnet Fragen zum Normenfinden.
+
+## Weitere Felder
+- Frage: `quelle` (Fundstelle)
+- Schema: `hinweise` (Liste); ein Schritt braucht `titel`, `norm` oder `detail`
+- Tabellen in Texten: Zeilen `| a | b |`, zweite Zeile `|---|---|`

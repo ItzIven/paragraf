@@ -39,8 +39,18 @@ export const isDue = (id) => { const c = progress.cards[id]; return c && c.due <
 // Liefert die heutige Lernreihe: fällige Karten zuerst, dann neue bis zum Tageslimit
 export function buildQueue(cards, { newLimit = progress.settings.newPerDay, onlyDue = false } = {}) {
   const due = cards.filter((c) => isDue(c.id)).sort((a, b) => progress.cards[a.id].due - progress.cards[b.id].due);
-  const fresh = onlyDue ? [] : cards.filter((c) => isNew(c.id)).slice(0, Math.max(0, newLimit - newToday()));
+  const fresh = onlyDue ? [] : mix(cards.filter((c) => isNew(c.id))).slice(0, Math.max(0, newLimit - newToday()));
   return [...due, ...fresh];
+}
+
+// Neue Karten reihum aus allen Fächern, je Fach nach Lernblock; sonst käme wochenlang nur ein Fach dran
+function mix(cards) {
+  const by = {};
+  for (const c of cards) (by[c.fach] ||= []).push(c);
+  const rows = Object.values(by).map((l) => l.sort((a, b) => (a.von ? 1 : 0) - (b.von ? 1 : 0) || String(a.block).localeCompare(String(b.block))));
+  const out = [];
+  for (let i = 0; rows.some((l) => i < l.length); i++) for (const l of rows) if (i < l.length) out.push(l[i]);
+  return out;
 }
 
 export function newToday() {

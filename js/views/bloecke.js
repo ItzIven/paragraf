@@ -59,7 +59,7 @@ function openBlock(id, view) {
         <a class="btn btn--primary" href="#/karten/block/${id}" ${nCards ? '' : 'aria-disabled="true"'}>${nCards} Karten lernen</a>
         <a class="btn" href="#/pruefen/block/${id}">${nQ} Fragen</a>
       </div>
-      ${schemas.map((s) => `<a class="btn btn--ghost btn--block" href="#/schemata/${s.id}">Schema: ${esc(s.titel)}</a>`).join('')}
+      ${schemas.length ? `<details ${schemas.length < 4 ? 'open' : ''}><summary><b>${schemas.length} ${schemas.length === 1 ? 'Schema' : 'Schemata'}</b></summary><div class="link-list">${schemas.map((s) => `<a href="#/schemata/${s.id}">${esc(s.titel)}</a>`).join('')}</div></details>` : ''}
       ${!nCards && !nQ ? '<p class="small muted">Für diesen Block sind noch keine Inhalte freigegeben.</p>' : ''}
     </div></div>`, (el, close) => {
     el.querySelectorAll('[data-s]').forEach((btn) => btn.onclick = () => {

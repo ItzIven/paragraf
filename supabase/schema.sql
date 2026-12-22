@@ -85,6 +85,26 @@ $$;
 revoke all on function public.inhalte_mit_code(text) from public;
 grant execute on function public.inhalte_mit_code(text) to anon, authenticated;
 
+-- Nur Fach, Version und Datum: die App lädt danach nur geänderte Fächer (ab v0.4.0; ohne die Funktion lädt sie alles).
+create or replace function public.inhalte_versionen(code text)
+returns table (fach text, version text, updated_at timestamptz)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if code is null or length(code) < 8 or not exists (
+    select 1 from private.zugang z where z.code_hash = extensions.crypt(code, z.code_hash)
+  ) then
+    perform pg_sleep(1);
+    raise exception 'Zugangscode ungültig' using errcode = '28000';
+  end if;
+  return query select c.fach, c.version, c.updated_at from public.content c;
+end;
+$$;
+revoke all on function public.inhalte_versionen(text) from public;
+grant execute on function public.inhalte_versionen(text) to anon, authenticated;
+
 -- Code festlegen oder ändern (mind. 8 Zeichen; ändern sperrt alle alten Geräte beim nächsten Abgleich aus):
 -- insert into private.zugang (id, code_hash) values (1, extensions.crypt('DEIN-CODE', extensions.gen_salt('bf')))
 --   on conflict (id) do update set code_hash = excluded.code_hash, updated_at = now();

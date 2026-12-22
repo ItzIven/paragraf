@@ -1,12 +1,14 @@
 import { device, saveDevice, progress, commit, activeProfile, logout, connectSync, disconnectSync, syncState, sync, exportData, importData, removeProfile } from '../store.js';
-import { db, refreshRemote, importContent, uploadLocal, localPacks, hasCode, unlockWithCode, forgetCode } from '../content.js';
+import { db, raw, QUELLEN, applyQuelle, refreshRemote, importContent, uploadLocal, localPacks, hasCode, unlockWithCode, forgetCode } from '../content.js';
 import { CONFIG, hasSync } from '../config.js';
 import { esc, toast, sheet } from '../ui.js';
+import { flagged } from '../marken.js';
 
 export function render(view, params = []) {
   const p = activeProfile();
   const s = progress.settings;
   const packs = Object.entries(db.packs);
+  const ft = [...raw.cards, ...raw.questions, ...raw.schemas].filter((x) => x.von === 'FT').length;
   view.innerHTML = `
     <div class="head"><h1>Einstellungen</h1></div>
 
@@ -23,6 +25,8 @@ export function render(view, params = []) {
       <div class="field"><label for="goal">Tagesziel (Wiederholungen)</label><input class="input" id="goal" type="number" min="5" max="300" step="5" value="${s.dailyGoal}"></div>
       <div class="field"><label for="new">Neue Karten pro Tag</label><input class="input" id="new" type="number" min="0" max="100" step="5" value="${s.newPerDay}"></div>
       <div><div class="small muted">Meine Fächer</div><div class="chips">${CONFIG.faecher.map((f) => `<button class="chip" data-fach="${f.id}" aria-pressed="${s.faecher.includes(f.id)}">${f.name}</button>`).join('')}</div></div>
+      ${ft ? `<div><div class="small muted">Quelle der Inhalte</div><div class="chips">${Object.entries(QUELLEN).map(([k, l]) => `<button class="chip" data-q="${k}" aria-pressed="${(s.quelle || 'alle') === k}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">${ft} Einträge stammen aus dem Finanzwirt-Trainer. Sie wurden übernommen und stichprobenartig, aber nicht einzeln nachgeprüft.</p></div>` : ''}
+      <a class="btn" href="#/marken">Markierte Inhalte (${flagged().length})</a>
     </div>
 
     <h2>Profil und Sync</h2>
@@ -48,7 +52,7 @@ export function render(view, params = []) {
       ${packs.map(([f, i]) => `<div class="row"><b>${f}</b><span class="muted">Version ${esc(String(i.version))}, ${i.origin === 'online' ? 'online geladen' : i.origin === 'datei' ? 'aus Datei' : 'mitgeliefert'}</span>${i.demo ? '<span class="demo-note">Demo</span>' : ''}</div>`).join('') || '<span class="muted">Keine Inhalte geladen.</span>'}
       <div class="row"><span class="muted">${db.cards.length} Karten, ${db.questions.length} Fragen, ${db.schemas.length} Schemata, ${db.blocks.length} Lernblöcke</span></div>
       <div class="btn-row">${p.session || hasCode() ? '<button class="btn" id="reload">Inhalte neu laden</button>' : ''}<label class="btn" for="cimp">Inhaltsdateien laden</label><input type="file" id="cimp" accept="application/json,.json" multiple hidden>${p.session && localPacks().length ? '<button class="btn" id="cup">Auf Supabase hochladen</button>' : ''}</div>
-      <p class="muted" style="margin:0">Inhalte sind Lernhilfen und ersetzen nicht Gesetz, Richtlinien und die amtlichen Handbücher. Fehler bitte notieren und melden.</p>
+      <p class="muted" style="margin:0">Inhalte sind Lernhilfen und ersetzen nicht Gesetz, Richtlinien und die amtlichen Handbücher. Fehler kannst du direkt an der Karte oder Frage melden.</p>
     </div>
     <p class="small muted" style="margin-top:24px">${CONFIG.appName} ${CONFIG.version}</p>`;
 
@@ -56,6 +60,7 @@ export function render(view, params = []) {
   view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { device.theme = b.dataset.theme; document.documentElement.dataset.theme = device.theme; saveDevice(); render(view); });
   view.querySelectorAll('[data-scale]').forEach((b) => b.onclick = () => { device.fontScale = Number(b.dataset.scale); document.documentElement.style.setProperty('--scale', device.fontScale); saveDevice(); render(view); });
   view.querySelectorAll('[data-fach]').forEach((b) => b.onclick = () => { const f = b.dataset.fach; s.faecher = s.faecher.includes(f) ? s.faecher.filter((x) => x !== f) : [...s.faecher, f]; if (!s.faecher.length) s.faecher = [f]; commit(); render(view); });
+  view.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { s.quelle = b.dataset.q; applyQuelle(); commit(); render(view); });
   $('#goal').onchange = (e) => { s.dailyGoal = Math.max(5, Number(e.target.value) || 30); commit(); toast('Tagesziel gespeichert'); };
   $('#new').onchange = (e) => { s.newPerDay = Math.max(0, Number(e.target.value) || 0); commit(); toast('Gespeichert'); };
   $('#switch').onclick = () => { logout(); location.hash = '#/'; location.reload(); };
@@ -85,7 +90,7 @@ export function render(view, params = []) {
   $('#unsync')?.addEventListener('click', () => { disconnectSync(); render(view); });
   $('#cimp').onchange = async (e) => {
     const ok = [], bad = [];
-    for (const f of e.target.files) { try { ok.push(importContent(await f.text()).fach); } catch { bad.push(f.name); } }
+    for (const f of e.target.files) { try { ok.push((await importContent(await f.text())).fach); } catch { bad.push(f.name); } }
     toast(`${ok.length ? `Geladen: ${ok.join(', ')}` : ''}${bad.length ? `${ok.length ? ' · ' : ''}Nicht lesbar: ${bad.join(', ')}` : ''}`);
     render(view);
   };
@@ -95,13 +100,13 @@ export function render(view, params = []) {
     try { await unlockWithCode($('#code').value); toast('Alle Fächer freigeschaltet'); render(view); }
     catch (err) { btn.disabled = false; toast(/Zugangscode/.test(err.message) ? 'Zugangscode falsch' : navigator.onLine ? `Fehler: ${err.message}` : 'Keine Internetverbindung'); }
   });
-  $('#nocode')?.addEventListener('click', () => { forgetCode(); toast('Zugangscode entfernt'); render(view); });
+  $('#nocode')?.addEventListener('click', async () => { await forgetCode(); toast('Zugangscode entfernt'); render(view); });
   $('#cup')?.addEventListener('click', async (e) => {
     e.target.disabled = true;
     try { const f = await uploadLocal(); toast(`Hochgeladen: ${f.join(', ')}`); }
     catch (err) { toast(/row-level security|42501|403/i.test(err.message) ? 'Hochladen nicht erlaubt: Konto ist nicht als Admin eingetragen' : `Fehler: ${err.message}`); }
     render(view);
   });
-  $('#reload')?.addEventListener('click', async () => { toast((await refreshRemote()) ? 'Inhalte aktualisiert' : 'Keine Online-Inhalte gefunden'); render(view); });
+  $('#reload')?.addEventListener('click', async () => { toast((await refreshRemote({ force: true })) ? 'Inhalte aktualisiert' : 'Keine Online-Inhalte gefunden'); render(view); });
   if (params[0] === 'zugang') $('#zugang')?.scrollIntoView({ block: 'start' });
 }

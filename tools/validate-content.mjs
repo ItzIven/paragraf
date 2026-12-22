@@ -22,7 +22,7 @@ export function validate(p) {
     else if (!Array.isArray(q.optionen) || q.optionen.length < 3) e.push(`Frage ${q.id}: mindestens 3 Optionen`);
     else {
       if (!q.optionen.some((o) => o.richtig)) e.push(`Frage ${q.id}: keine richtige Option`);
-      if (q.optionen.filter((o) => !o.richtig).some((o) => !o.warum)) e.push(`Frage ${q.id}: jede falsche Option braucht "warum"`);
+      if (q.von !== 'FT' && q.optionen.filter((o) => !o.richtig).some((o) => !o.warum)) e.push(`Frage ${q.id}: jede falsche Option braucht "warum"`);
     }
   });
   const faelle = {};
@@ -32,7 +32,7 @@ export function validate(p) {
     if (nrs.some((n, i) => n !== i + 1)) e.push(`Fall ${f}: schritt muss 1, 2, 3 … lückenlos sein`);
     if (!qs.find((q) => q.schritt === 1)?.fallSachverhalt) e.push(`Fall ${f}: Schritt 1 braucht fallSachverhalt`);
   });
-  (p.schemas || []).forEach((s) => { id(s, 'Schema'); blk(s, 'Schema'); if (!s.titel || !s.schritte?.length) e.push(`Schema ${s.id}: titel/schritte fehlt`); });
+  (p.schemas || []).forEach((s) => { id(s, 'Schema'); blk(s, 'Schema'); if (!s.titel || !s.schritte?.length) e.push(`Schema ${s.id}: titel/schritte fehlt`); (s.schritte || []).forEach((t, i) => { if (!t.titel && !t.norm && !t.detail) e.push(`Schema ${s.id}: Schritt ${i + 1} ist leer`); }); });
   return e;
 }
 

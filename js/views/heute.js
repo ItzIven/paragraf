@@ -1,6 +1,6 @@
 import { progress, activeProfile, today, syncState } from '../store.js';
-import { db, fachName, loginHint } from '../content.js';
-import { buildQueue } from '../srs.js';
+import { db, fachName, loginHint, questionsFor } from '../content.js';
+import { buildQueue, isNew } from '../srs.js';
 import { esc, pct } from '../ui.js';
 import { CONFIG } from '../config.js';
 
@@ -21,12 +21,23 @@ export function render(view) {
     return { ...f, pct: pct(score, bl.length * 3) };
   });
   const next = db.blocks.filter((b) => faecher.includes(b.fach) && (progress.blocks[b.id]?.status || 0) < 3).sort((a, b) => a.stufe - b.stufe)[0];
+  // Gesamtstand über alle Karten und Fragen der gewählten Fächer
+  const stand = () => {
+    const qs = questionsFor({ faecher }); if (!cards.length && !qs.length) return '';
+    const n = { sicher: 0, gelernt: 0, fehler: 0, neu: 0 };
+    cards.forEach((c) => { const s = progress.cards[c.id]; n[isNew(c.id) ? 'neu' : s.reps === 0 ? 'fehler' : s.ivl >= 21 ? 'sicher' : 'gelernt']++; });
+    qs.forEach((q) => { const a = progress.answers[q.id]?.ok; n[!a?.length ? 'neu' : !a.at(-1) ? 'fehler' : a.slice(-2).length === 2 && a.slice(-2).every(Boolean) ? 'sicher' : 'gelernt']++; });
+    const sum = cards.length + qs.length, L = { sicher: 'Sicher', gelernt: 'Gelernt', fehler: 'Zuletzt falsch', neu: 'Neu' };
+    return `<h2>Gesamtstand</h2><div class="panel stack"><div class="stand" aria-hidden="true">${Object.keys(L).map((k) => (n[k] ? `<i class="stand--${k}" style="flex-grow:${n[k]}"></i>` : '')).join('')}</div>
+      <div class="stand-leg small">${Object.entries(L).map(([k, l]) => `<span><i class="stand--${k}"></i>${l} <b>${n[k]}</b></span>`).join('')}</div>
+      <p class="small muted">${sum} Karten und Fragen. Sicher heißt: Karte mit mindestens 21 Tagen Abstand oder Frage zweimal hintereinander richtig.</p></div>`;
+  };
   const lastExam = progress.exams.at(-1);
   const hour = new Date().getHours();
   const hello = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
 
   view.innerHTML = `
-    <div class="head"><div><h1>${hello}, ${esc(p.name)}</h1><div class="sub">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${p.session ? ` · Sync ${syncState.status}` : ''}</div></div></div>
+    <div class="head"><div><h1>${hello}, ${esc(p.name)}</h1><div class="sub">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${p.session ? ` · Sync ${syncState.status}` : ''}</div></div><a class="btn btn--ghost" href="#/suche">Suche</a></div>
     ${loginHint()}
     <div class="today">
       <section class="panel due-card">
@@ -44,6 +55,7 @@ export function render(view) {
         <a class="btn" href="#/bloecke">Lernblöcke öffnen</a>
       </section>
     </div>
+    ${stand()}
     ${next ? `<h2>Als Nächstes</h2>
     <a class="reg-item" href="#/bloecke/${next.id}" data-status="${progress.blocks[next.id]?.status || 0}" style="text-decoration:none;color:inherit">
       <span class="code">${next.id}</span><span><span class="title">${esc(next.titel)}</span><br><span class="meta">${fachName(next.fach)} · Stufe ${next.stufe}</span></span><span class="prio">${next.prio}</span></a>` : ''}

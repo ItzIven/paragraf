@@ -1,15 +1,17 @@
 import { device, activeProfile, loadProfile, onChange } from './store.js';
-import { loadContent, refreshRemote } from './content.js';
-import { $, $$ } from './ui.js';
+import { loadContent, refreshRemote, applyQuelle, hasOnline } from './content.js';
+import { $, $$, toast } from './ui.js';
 import { renderGate } from './views/profiles.js';
 import * as heute from './views/heute.js';
 import * as bloecke from './views/bloecke.js';
 import * as karten from './views/karten.js';
 import * as schemata from './views/schemata.js';
 import * as pruefen from './views/pruefen.js';
+import * as suche from './views/suche.js';
+import * as marken from './views/marken.js';
 import * as einstellungen from './views/einstellungen.js';
 
-const routes = { heute, bloecke, karten, schemata, pruefen, einstellungen };
+const routes = { heute, bloecke, karten, schemata, pruefen, suche, marken, einstellungen };
 let current = null;
 
 function route() {
@@ -28,9 +30,12 @@ function route() {
 }
 
 async function start(profileId) {
-  loadProfile(profileId);
-  await refreshRemote();
+  loadProfile(profileId); applyQuelle();
+  // Mit gespeicherten Inhalten sofort starten und im Hintergrund nach neuen sehen
+  const neu = refreshRemote();
+  if (!hasOnline()) await neu;
   if (!location.hash) location.hash = '#/heute'; else route();
+  if (hasOnline() && (await neu) === 'neu') { toast('Inhalte aktualisiert'); if (current === heute) route(); }
 }
 
 window.addEventListener('hashchange', route);

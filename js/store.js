@@ -20,8 +20,9 @@ export function emptyProgress() {
     blocks: {},         // blockId -> { status: 0..3, t }
     answers: {},        // questionId -> { ok: [bool…letzte 5], t }
     days: {},           // 'YYYY-MM-DD' -> Anzahl Wiederholungen
+    flags: {},          // id -> { art: 'merken'|'fehler'|null, note, t }
     exams: [],          // { t, mode, faecher, n, right, perBlock }
-    settings: { dailyGoal: 30, newPerDay: 15, faecher: ['AO', 'ESt', 'USt', 'BdG', 'BilR'] },
+    settings: { dailyGoal: 30, newPerDay: 15, quelle: 'alle', faecher: ['AO', 'ESt', 'USt', 'BdG', 'BilR'] },
     t: 0,
   };
 }
@@ -100,6 +101,7 @@ function merge(local, remote) {
   m.cards = mergeMap(local.cards, remote.cards);
   m.blocks = mergeMap(local.blocks, remote.blocks);
   m.answers = mergeMap(local.answers, remote.answers);
+  m.flags = mergeMap(local.flags, remote.flags);
   m.days = { ...remote.days };
   for (const [d, n] of Object.entries(local.days || {})) m.days[d] = Math.max(n, m.days[d] || 0);
   const seen = new Set();

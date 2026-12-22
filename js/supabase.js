@@ -56,10 +56,17 @@ export async function uploadContent(session, pack) {
   }, session.access_token);
 }
 
-export async function contentByCode(code) {
-  return call('/rest/v1/rpc/inhalte_mit_code', { method: 'POST', body: JSON.stringify({ code }) });
-}
+const nur = (faecher) => (faecher ? `&fach=in.(${faecher.join(',')})` : '');
 
-export async function fetchContent(session) {
-  return call('/rest/v1/content?select=fach,version,data', {}, session.access_token);
+export async function contentByCode(code, faecher) {
+  return call(`/rest/v1/rpc/inhalte_mit_code?select=fach,version,updated_at,data${nur(faecher)}`, { method: 'POST', body: JSON.stringify({ code }) });
+}
+export async function versionsByCode(code) {
+  return call('/rest/v1/rpc/inhalte_versionen', { method: 'POST', body: JSON.stringify({ code }) });
+}
+export async function fetchContent(session, faecher) {
+  return call(`/rest/v1/content?select=fach,version,updated_at,data${nur(faecher)}`, {}, session.access_token);
+}
+export async function versions(session) {
+  return call('/rest/v1/content?select=fach,version,updated_at', {}, session.access_token);
 }

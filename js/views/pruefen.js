@@ -1,7 +1,8 @@
 import { progress, commit } from '../store.js';
-import { db, questionsFor, blockById, fachName, loginHint } from '../content.js';
+import { db, raw, questionsFor, blockById, fachName, loginHint } from '../content.js';
 import { CONFIG } from '../config.js';
-import { esc, rich, shuffle, pct, toast } from '../ui.js';
+import { esc, rich, shuffle, pct, toast, zahl } from '../ui.js';
+import { flag, flagButtons, bindFlags, herkunft } from '../marken.js';
 import { blockTable, pill, trendText } from '../stats.js';
 
 // #/pruefen · #/pruefen/block/<id>
@@ -16,8 +17,13 @@ export function render(view, [kind, arg]) {
     return run(view, { mode: 'training', pool: weighted(pool), title: `${arg} ${blockById(arg)?.titel || ''}` });
   }
   cfg.faecher ||= [...progress.settings.faecher];
-  const ARTEN = { alle: 'Alle', fall: 'Nur Fälle', rechnen: 'Nur Rechnen' };
-  const pool = questionsFor({ faecher: cfg.faecher }).filter((q) => cfg.art === 'alle' || (cfg.art === 'fall' ? q.fall : q.typ === 'rechnen'));
+  const ARTEN = { alle: 'Alle', fall: 'Nur Fälle', rechnen: 'Nur Rechnen', norm: 'Normen finden', falsch: 'Zuletzt falsch', neu: 'Noch nie beantwortet', merken: 'Gemerkte' };
+  const last = (q) => progress.answers[q.id]?.ok?.at(-1);
+  const TEST = { fall: (q) => q.fall, rechnen: (q) => q.typ === 'rechnen', norm: (q) => q.art === 'norm', falsch: (q) => last(q) === false, neu: (q) => last(q) === undefined, merken: (q) => flag(q.id) === 'merken' };
+  const auswahl = questionsFor({ faecher: cfg.faecher }).filter(TEST[cfg.art] || (() => true));
+  // Fälle immer vollständig, auch wenn der Filter nur einzelne Schritte trifft
+  const falls = new Set(auswahl.map((q) => q.fall).filter(Boolean)), drin = new Set(auswahl);
+  const pool = [...auswahl, ...db.questions.filter((q) => q.fall && falls.has(q.fall) && !drin.has(q))];
   view.innerHTML = `
     <div class="head"><div><h1>Wissen prüfen</h1><div class="sub">${pool.length} Fragen in der Auswahl</div></div></div>
     ${loginHint()}
@@ -87,7 +93,7 @@ function history() {
 function runde(view, t, filter = 'alle') {
   const e = progress.exams.find((x) => x.t === t);
   if (!e?.items) { view.innerHTML = '<div class="empty">Für diese Runde sind keine Einzelheiten gespeichert. <a href="#/pruefen">Zurück</a></div>'; return; }
-  const byId = new Map(db.questions.map((q) => [q.id, q]));
+  const byId = new Map(raw.questions.map((q) => [q.id, q]));
   const items = e.items.map((it) => ({ ...it, q: byId.get(it.id) }));
   const wrong = items.filter((it) => !it.ok && it.q);
   const shown = items.filter((it) => filter === 'alle' || (filter === 'falsch' ? !it.ok : it.ok));
@@ -96,10 +102,10 @@ function runde(view, t, filter = 'alle') {
     const sel = (m || []).map((i) => q.optionen[i]).filter(Boolean);
     return sel.length ? sel.map((o) => esc(o.text)).join('; ') : '– (keine Antwort)';
   };
-  const rightText = (q) => (q.typ === 'rechnen' ? `${Number(q.loesung).toLocaleString('de-DE')}${q.einheit ? ' ' + q.einheit : ''}` : q.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; '));
+  const rightText = (q) => (q.typ === 'rechnen' ? zahl(q.loesung, q.einheit) : q.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; '));
   const whyText = (q, m) => (q.typ === 'rechnen' ? [] : (m || []).map((i) => q.optionen[i]).filter((o) => o && !o.richtig && o.warum).map((o) => `<li><b>${esc(o.text)}:</b> ${esc(o.warum)}</li>`));
   const sv = (q) => {
-    const first = q.fall ? db.questions.find((x) => x.fall === q.fall && x.schritt === 1) : null;
+    const first = q.fall ? raw.questions.find((x) => x.fall === q.fall && x.schritt === 1) : null;
     return `${first?.fallSachverhalt ? `<details class="fall-sv"><summary>Sachverhalt des Falls</summary><div class="small">${rich(first.fallSachverhalt)}</div></details>` : ''}${q.sachverhalt ? `<div class="small">${rich(q.sachverhalt)}</div>` : ''}`;
   };
   view.innerHTML = `
@@ -121,7 +127,7 @@ function runde(view, t, filter = 'alle') {
   view.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => runde(view, t, b.dataset.f));
   view.querySelector('#redo')?.addEventListener('click', () => {
     const ids = new Set(wrong.map((w) => w.q.fall || w.q.id));
-    run(view, { mode: 'training', pool: db.questions.filter((q) => ids.has(q.fall || q.id)).sort((a, b) => (a.fall || a.id).localeCompare(b.fall || b.id) || (a.schritt || 0) - (b.schritt || 0)), title: 'Falsche Fragen' });
+    run(view, { mode: 'training', pool: raw.questions.filter((q) => ids.has(q.fall || q.id)).sort((a, b) => (a.fall || a.id).localeCompare(b.fall || b.id) || (a.schritt || 0) - (b.schritt || 0)), title: 'Falsche Fragen' });
   });
 }
 
@@ -138,7 +144,7 @@ function run(view, { mode, pool, title }) {
   const isRight = (q, set) => q.typ === 'rechnen'
     ? typed.trim() !== '' && Math.abs(num(typed) - q.loesung) <= (q.toleranz ?? 0)
     : q.order.every((o) => !!o.richtig === set.has(o.i));
-  const fmt = (q) => `${Number(q.loesung).toLocaleString('de-DE', { minimumFractionDigits: q.loesung % 1 ? 2 : 0 })}${q.einheit ? ' ' + q.einheit : ''}`;
+  const fmt = (q) => zahl(q.loesung, q.einheit);
   const draw = () => {
     if (i >= qs.length) return finish();
     const q = qs[i], calc = q.typ === 'rechnen', multi = !calc && q.optionen.filter((o) => o.richtig).length > 1;
@@ -146,7 +152,7 @@ function run(view, { mode, pool, title }) {
       <div class="session-top"><a class="btn btn--ghost" href="#/pruefen" aria-label="Abbrechen">✕</a><div class="bar"><i style="width:${(i / qs.length) * 100}%"></i></div><span class="small muted">${i + 1}/${qs.length}</span>${end ? '<span class="timer" id="timer"></span>' : ''}</div>
       <div class="flash">
         <div class="ruled"><div class="margin">${esc(q.block || q.fach)}<br><span class="muted">${'●'.repeat(pts(q))}</span></div><div class="body">
-          ${q.fall ? (() => { const steps = db.questions.filter((x) => x.fall === q.fall).sort((a, b) => a.schritt - b.schritt); const first = steps[0]; const k = q.schritt || steps.findIndex((x) => x.id === q.id) + 1;
+          ${q.fall ? (() => { const steps = raw.questions.filter((x) => x.fall === q.fall).sort((a, b) => a.schritt - b.schritt); const first = steps[0]; const k = q.schritt || steps.findIndex((x) => x.id === q.id) + 1;
             return `<div class="fall-tag">Fall · Schritt ${k} von ${steps.length}</div>${first.fallSachverhalt ? `<details class="fall-sv" ${k === 1 ? 'open' : ''}><summary>Sachverhalt</summary><div class="small">${rich(first.fallSachverhalt)}</div></details>` : ''}`; })() : ''}
           ${q.sachverhalt ? `<div class="small" style="margin-bottom:8px">${rich(q.sachverhalt)}</div>` : ''}
           <div class="q">${rich(q.frage)}</div>
@@ -155,8 +161,9 @@ function run(view, { mode, pool, title }) {
         ${calc ? `<div class="calc"><input id="calc" inputmode="decimal" autocomplete="off" placeholder="z. B. 111,50" value="${esc(typed)}" ${checked ? 'disabled' : ''} aria-label="Ergebnis">${checked ? '' : '<button type="button" class="btn btn--ghost" id="sign" aria-label="Vorzeichen wechseln">±</button>'}${q.einheit ? `<span>${esc(q.einheit)}</span>` : ''}</div>${checked ? `<div class="calc-res ${isRight(q) ? 'right' : 'wrong'}">${isRight(q) ? 'Richtig' : 'Richtig wäre'}: ${fmt(q)}</div>` : ''}` : ''}
         <div class="opts">${q.order.map((o, k) => {
           const cls = checked ? (o.richtig ? 'right' : picked.has(o.i) ? 'wrong' : '') : '';
-          return `<button class="opt ${cls}" data-i="${o.i}" aria-pressed="${picked.has(o.i)}" ${checked ? 'disabled' : ''}><span class="k">${'ABCDEF'[k]}</span><span>${esc(o.text)}</span>${checked && o.warum ? `<span class="why">${esc(o.warum)}</span>` : ''}</button>`; }).join('')}</div>
-        ${checked && q.erklaerung ? `<div class="ruled a"><div class="margin">${esc(q.norm || '')}</div><div class="body">${rich(q.erklaerung)}</div></div>` : ''}
+          return `<button class="opt ${cls}" data-i="${o.i}" aria-pressed="${picked.has(o.i)}" ${checked ? 'disabled' : ''}><span class="k">${String.fromCharCode(65 + k)}</span><span>${esc(o.text)}</span>${checked && o.warum ? `<span class="why">${esc(o.warum)}</span>` : ''}</button>`; }).join('')}</div>
+        ${checked && (q.erklaerung || q.norm) ? `<div class="ruled a"><div class="margin">${esc(q.norm || '')}</div><div class="body">${rich(q.erklaerung || '')}${q.quelle ? `<div class="src">Fundstelle: ${esc(q.quelle)}</div>` : ''}${herkunft(q)}</div></div>` : ''}
+        ${checked ? flagButtons(q.id) : ''}
       </div>
       <button class="btn btn--primary btn--block" id="next" style="margin-top:14px" ${picked.size || checked || (calc && typed.trim()) ? '' : 'disabled'}>${mode === 'training' && !checked ? 'Antwort prüfen' : i + 1 < qs.length ? 'Nächste Frage' : 'Auswerten'}</button>`;
     view.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
@@ -164,6 +171,7 @@ function run(view, { mode, pool, title }) {
       if (multi) picked.has(k) ? picked.delete(k) : picked.add(k); else picked = new Set([k]);
       draw();
     });
+    if (checked) bindFlags(view, q.id, draw);
     const inp = view.querySelector('#calc');
     if (inp && !checked) {
       inp.oninput = () => { typed = inp.value; view.querySelector('#next').disabled = !typed.trim(); };
