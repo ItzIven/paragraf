@@ -3,6 +3,7 @@ import { db, cardsFor, fachName, blockById, loginHint } from '../content.js';
 import { buildQueue, schedule, label, isNew, isDue } from '../srs.js';
 import { CONFIG } from '../config.js';
 import { esc, rich, shuffle } from '../ui.js';
+import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
 import { flagButtons, bindFlags, herkunft, flagged } from '../marken.js';
 
 // Routen: #/karten (Auswahl) · #/karten/faellig · #/karten/fach/AO · #/karten/block/AO-04
@@ -47,14 +48,15 @@ function session(view, queue, title) {
     const c = queue[i];
     const blk = blockById(c.block);
     view.innerHTML = `
-      <div class="session-top"><a class="btn btn--ghost" href="#/karten" aria-label="Lernrunde beenden">✕</a><div class="bar"><i style="width:${(i / queue.length) * 100}%"></i></div><span class="small muted">${i + 1}/${queue.length}</span></div>
+      <div class="session-top"><a class="btn btn--ghost" href="#/karten" aria-label="Lernrunde beenden">✕</a><div class="bar"><i style="width:${(i / queue.length) * 100}%"></i></div><span class="small muted">${i + 1}/${queue.length}</span>${gesetzButton()}</div>
       <article class="flash" aria-live="polite">
         <div class="ruled"><div class="margin">${esc(c.block || '')}${isNew(c.id) ? '<br><span class="muted">neu</span>' : ''}</div><div class="body"><div class="q">${rich(c.front)}</div></div></div>
-        ${shown ? `<div class="ruled a"><div class="margin">${esc(c.norm || '')}</div><div class="body">${rich(c.back)}${c.source ? `<div class="src">Fundstelle: ${esc(c.source)}</div>` : ''}${herkunft(c)}</div></div>${flagButtons(c.id)}` : ''}
+        ${shown ? `<div class="ruled a"><div class="margin">${esc(c.norm || '')}</div><div class="body">${nl(rich(c.back), c.norm)}${c.source ? `<div class="src">Fundstelle: ${esc(c.source)}</div>` : ''}${herkunft(c)}</div></div>${normChips([c.norm])}${flagButtons(c.id)}` : ''}
       </article>
       ${shown ? `<div class="grade">${[[1, 'Nochmal'], [2, 'Schwer'], [3, 'Gut'], [4, 'Leicht']].map(([g, l]) => `<button data-g="${g}"><b>${l}</b><span>${label(g, c.id)}</span></button>`).join('')}</div><p class="kbd">Tasten 1–4</p>`
               : `<button class="btn btn--primary btn--block" id="show" style="margin-top:14px">Antwort zeigen</button><p class="kbd">Leertaste</p>`}
       <p class="small muted">${esc(title)}${blk ? ` · ${esc(blk.titel)}` : ''}</p>`;
+    bindGesetz(view);
     if (shown) bindFlags(view, c.id, draw);
     view.querySelector('#show')?.addEventListener('click', () => { shown = true; draw(); });
     view.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => grade(Number(b.dataset.g)));
@@ -67,7 +69,7 @@ function session(view, queue, title) {
   };
   const onKey = (e) => {
     if (!view.querySelector('.flash')) return document.removeEventListener('keydown', onKey);
-    if (e.target.closest?.('input, textarea, .sheet') || !document.getElementById('overlay').hidden) return;
+    if (e.target.closest?.('input, textarea, .sheet') || !document.getElementById('overlay').hidden || document.body.classList.contains('gesetz-offen')) return;
     if (!shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); shown = true; draw(); }
     else if (shown && /^[1-4]$/.test(e.key)) grade(Number(e.key));
   };

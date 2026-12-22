@@ -37,7 +37,7 @@ export function render(view) {
   const hello = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
 
   view.innerHTML = `
-    <div class="head"><div><h1>${hello}, ${esc(p.name)}</h1><div class="sub">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${p.session ? ` · Sync ${syncState.status}` : ''}</div></div><a class="btn btn--ghost" href="#/suche">Suche</a></div>
+    <div class="head"><div><h1>${hello}, ${esc(p.name)}</h1><div class="sub">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${p.session ? ` · Sync ${syncState.status}` : ''}</div></div><div class="head-btns"><a class="btn btn--ghost" href="#/gesetze">Gesetze</a><a class="btn btn--ghost" href="#/suche">Suche</a></div></div>
     ${loginHint()}
     <div class="today">
       <section class="panel due-card">

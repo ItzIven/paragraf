@@ -322,3 +322,29 @@ textarea.input { padding: 10px 12px; min-height: 120px; resize: vertical; }
 .stand-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; } .stand-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .stand--sicher { background: var(--ok); } .stand--gelernt { background: var(--accent); } .stand--fehler { background: var(--bad); } .stand--neu { background: var(--line); }
 @media (max-width: 759px) { .nav .nav__suche { display: none; } }
+
+/* ---------- Gesetz ---------- */
+.nl { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; text-align: left; }
+.norm-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .norm-chips > span { flex-basis: 100%; }
+.ges-btn { min-height: 38px; padding: 0 12px; font-size: .85rem; white-space: nowrap; }
+.head-btns { display: flex; gap: 8px; }
+.gesetz { position: fixed; z-index: 45; inset: 0; top: calc(var(--safe-t) + 40px); background: var(--surface); border-top: 1px solid var(--line); border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+.gesetz[hidden] { display: none; }
+.ges-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.ges-titel { flex: 1; min-width: 0; display: grid; } .ges-titel > b { font-family: var(--serif); font-size: 1.15rem; } .ges-titel > span { overflow-wrap: anywhere; }
+.ges-h1 { font-size: 1.85rem; }
+.ges-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 14px 16px 24px; }
+.ges-fuss { display: flex; gap: 8px; padding: 10px 16px calc(10px + var(--safe-b)); border-top: 1px solid var(--line); background: var(--surface); } .ges-fuss .btn { flex: 1; padding: 0 8px; white-space: nowrap; }
+.ges-liste, .ges-inhalt { margin-top: 10px; }
+.ges-liste button, .ges-inhalt button { width: 100%; display: grid; grid-template-columns: 5rem 1fr; gap: 10px; text-align: left; padding: 11px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; }
+.ges-liste button b, .ges-inhalt button b { color: var(--accent); font-family: var(--serif); } .ges-inhalt small { display: block; color: var(--muted); }
+.ges-inhalt h4 { margin: 18px 0 4px; font-family: var(--serif); font-size: 1rem; } .ges-inhalt h4:not(.l1) { font-size: .9rem; color: var(--muted); }
+.ges-text p { margin: 0 0 .6rem; line-height: 1.5; padding: 2px 8px; border-left: 3px solid transparent; overflow-wrap: break-word; hyphens: auto; }
+.ges-text .d1 { margin-left: 16px; } .ges-text .d2 { margin-left: 32px; } .ges-text .d3 { margin-left: 46px; } .ges-text .d4, .ges-text .d5 { margin-left: 58px; }
+.ges-text .absatz { border-left-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ges-text .treffer { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 4px; scroll-margin: 12px; }
+.ges-text mark, .ges-inhalt mark { background: color-mix(in srgb, var(--due) 35%, transparent); color: inherit; }
+.sn { font-style: normal; color: var(--accent); }
+.gesetz-seite .ges-head { padding: 0 0 12px; border: 0; } .gesetz-seite .ges-body { overflow: visible; padding: 0; } .gesetz-seite .ges-fuss { position: sticky; bottom: calc(var(--nav-h) + var(--safe-b)); padding: 10px 0; background: var(--bg); }
+@media (min-width: 760px) { .gesetz { left: auto; top: 0; width: min(480px, 60vw); border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding-top: var(--safe-t); } .gesetz-seite .ges-fuss { bottom: 0; } }
+@media (min-width: 1000px) { body.gesetz-offen .view { margin-left: var(--rail-w); max-width: calc(100vw - var(--rail-w) - 480px); } }

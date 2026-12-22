@@ -1,6 +1,7 @@
 import { db, fachName, blockById } from '../content.js';
 import { CONFIG } from '../config.js';
 import { esc, rich } from '../ui.js';
+import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
 import { herkunft } from '../marken.js';
 
 let fach = null;
@@ -26,7 +27,7 @@ function detail(view, s) {
   const draw = () => {
     const recall = mode === 'abrufen';
     view.innerHTML = `
-      <div class="session-top"><a class="btn btn--ghost" href="#/schemata" aria-label="Zur Übersicht">←</a><span class="small muted">${fachName(s.fach)}${s.block ? ` · ${esc(s.block)} ${esc(blockById(s.block)?.titel || '')}` : ''}</span></div>
+      <div class="session-top"><a class="btn btn--ghost" href="#/schemata" aria-label="Zur Übersicht">←</a><span class="small muted">${fachName(s.fach)}${s.block ? ` · ${esc(s.block)} ${esc(blockById(s.block)?.titel || '')}` : ''}</span><span class="spacer"></span>${gesetzButton()}</div>
       <h1>${esc(s.titel)}</h1>
       ${s.einleitung ? `<p class="lead">${esc(s.einleitung)}</p>` : ''}
       <div class="chips" role="group" aria-label="Modus">
@@ -40,16 +41,17 @@ function detail(view, s) {
           const hidden = recall && i === revealed;
           return `<li class="step ${recall && i < revealed ? 'done' : ''} ${hidden ? 'current' : ''}">
             ${hidden ? `<button class="btn" id="reveal">Schritt ${i + 1} aufdecken</button>` : `
-            <h3>${esc(st.titel || st.norm || `Schritt ${i + 1}`)}</h3>
-            ${st.norm && st.titel ? `<div class="norm">${esc(st.norm)}</div>` : ''}
-            ${st.detail ? `<div class="detail">${rich(st.detail)}</div>` : ''}
-            ${st.falle ? `<div class="trap"><b>Klausurfalle:</b> ${esc(st.falle)}</div>` : ''}`}
+            <h3>${nl(esc(st.titel || st.norm || `Schritt ${i + 1}`), st.norm, true)}</h3>
+            ${st.norm && st.titel ? `<div class="norm">${nl(esc(st.norm), st.norm, true)}</div>` : ''}
+            ${st.detail ? `<div class="detail">${nl(rich(st.detail), st.norm)}</div>` : ''}
+            ${st.falle ? `<div class="trap"><b>Klausurfalle:</b> ${nl(esc(st.falle), st.norm)}</div>` : ''}`}
           </li>`; }).join('')}
       </ol>
       ${recall && revealed >= s.schritte.length ? '<div class="panel"><b>Schema vollständig.</b> <span class="muted">Wie viele Schritte hattest du richtig im Kopf?</span></div>' : ''}
       ${s.hinweise?.length ? `<div class="panel stack small"><b>Hinweise</b><ul class="why-list">${s.hinweise.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
       ${s.quelle ? `<p class="small muted">Grundlage: ${esc(s.quelle)}</p>` : ''}${herkunft(s)}`;
     view.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { mode = b.dataset.m; revealed = 0; draw(); });
+    bindGesetz(view);
     view.querySelector('#reveal')?.addEventListener('click', () => { revealed++; draw(); });
   };
   draw();

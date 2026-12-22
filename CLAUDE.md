@@ -77,3 +77,8 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 - Neu: `js/marken.js`, `views/suche.js`, `views/marken.js`, Quellenfilter `settings.quelle` (alle/eigen/FT). `db` = gefilterte, `raw` = alle Inhalte.
 - Inhalte gesamt 976 Karten, 1.086 Fragen, 249 Schemata; `von:'FT'` siehe docs/INHALTE.md. Pflege im privaten Repo `ItzIven/paragraf-inhalte`.
 - Bei neuen JS-Dateien `SHELL` in `sw.js` ergänzen.
+
+## Stand (22.12.2026, v0.5.0)
+- Gesetzesleser: `js/normen.js` (Zitate erkennen), `js/gesetz.js` (Leser, eigener Cache `paragraf-gesetze`), `views/gesetze.js`. 19 Gesetze in `content/gesetze/` (gemeinfrei, § 5 UrhG).
+- Vor der Antwort nie Normen verlinken: nur der neutrale Knopf „§ Gesetz“. Im Klausurmodus ohne Volltextsuche.
+- Gesetze aktualisieren: `tools/gesetze/umwandeln.js` und `ablegen.py`. Neue Inhalte immer mit `node tools/pruefe-normen.mjs <dateien>` gegen das Gesetz prüfen.

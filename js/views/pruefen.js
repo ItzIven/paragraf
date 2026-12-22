@@ -2,6 +2,7 @@ import { progress, commit } from '../store.js';
 import { db, raw, questionsFor, blockById, fachName, loginHint } from '../content.js';
 import { CONFIG } from '../config.js';
 import { esc, rich, shuffle, pct, toast, zahl } from '../ui.js';
+import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
 import { flag, flagButtons, bindFlags, herkunft } from '../marken.js';
 import { blockTable, pill, trendText } from '../stats.js';
 
@@ -37,7 +38,7 @@ export function render(view, [kind, arg]) {
     <div class="chips">${Object.entries(ARTEN).map(([k, t]) => `<button class="chip" data-art="${k}" aria-pressed="${cfg.art === k}">${t}</button>`).join('')}</div>
     <h2>Anzahl Fragen</h2>
     <div class="chips">${[5, 10, 20, 30].map((n) => `<button class="chip" data-n="${n}" aria-pressed="${cfg.n === n}">${n}</button>`).join('')}</div>
-    ${cfg.mode === 'klausur' ? '<p class="small muted">Zeit: eine Minute je Punkt (Fragen zählen 1 bis 3 Punkte nach Schwierigkeit). Fälle zählen als Ganzes.</p>' : ''}
+    ${cfg.mode === 'klausur' ? '<p class="small muted">Zeit: eine Minute je Punkt (Fragen zählen 1 bis 3 Punkte nach Schwierigkeit). Fälle zählen als Ganzes. Über „§ Gesetz“ kannst du wie in der Klausur nachschlagen, die Zeit läuft weiter.</p>' : ''}
     <button class="btn btn--primary btn--block" id="go" ${pool.length ? '' : 'disabled'} style="margin-top:12px">${pool.length ? 'Starten' : 'Keine Fragen in dieser Auswahl'}</button>
     ${weak()}
     ${history()}`;
@@ -121,10 +122,11 @@ function runde(view, t, filter = 'alle') {
           ${it.ok ? '' : `<div><b>Richtig:</b> ${rightText(q)}</div>`}
           ${why.length ? `<ul class="why-list">${why.join('')}</ul>` : ''}
           ${q.erklaerung ? `<div>${rich(q.erklaerung)}</div>` : ''}
-          ${q.norm ? `<div class="muted">${esc(q.norm)}</div>` : ''}
+          ${q.norm ? `<div class="muted">${esc(q.norm)}</div>${normChips([q.norm])}` : ''}
         </div></details>`; }).join('') || '<div class="empty">Keine Fragen in dieser Auswahl.</div>'}</div>
     <div class="btn-row" style="margin-top:16px">${wrong.length ? '<button class="btn btn--primary" id="redo">Falsche Fragen üben</button>' : ''}<a class="btn" href="#/pruefen">Zurück</a></div>`;
   view.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => runde(view, t, b.dataset.f));
+  bindGesetz(view);
   view.querySelector('#redo')?.addEventListener('click', () => {
     const ids = new Set(wrong.map((w) => w.q.fall || w.q.id));
     run(view, { mode: 'training', pool: raw.questions.filter((q) => ids.has(q.fall || q.id)).sort((a, b) => (a.fall || a.id).localeCompare(b.fall || b.id) || (a.schritt || 0) - (b.schritt || 0)), title: 'Falsche Fragen' });
@@ -149,7 +151,7 @@ function run(view, { mode, pool, title }) {
     if (i >= qs.length) return finish();
     const q = qs[i], calc = q.typ === 'rechnen', multi = !calc && q.optionen.filter((o) => o.richtig).length > 1;
     view.innerHTML = `
-      <div class="session-top"><a class="btn btn--ghost" href="#/pruefen" aria-label="Abbrechen">✕</a><div class="bar"><i style="width:${(i / qs.length) * 100}%"></i></div><span class="small muted">${i + 1}/${qs.length}</span>${end ? '<span class="timer" id="timer"></span>' : ''}</div>
+      <div class="session-top"><a class="btn btn--ghost" href="#/pruefen" aria-label="Abbrechen">✕</a><div class="bar"><i style="width:${(i / qs.length) * 100}%"></i></div><span class="small muted">${i + 1}/${qs.length}</span>${end ? '<span class="timer" id="timer"></span>' : ''}${gesetzButton()}</div>
       <div class="flash">
         <div class="ruled"><div class="margin">${esc(q.block || q.fach)}<br><span class="muted">${'●'.repeat(pts(q))}</span></div><div class="body">
           ${q.fall ? (() => { const steps = raw.questions.filter((x) => x.fall === q.fall).sort((a, b) => a.schritt - b.schritt); const first = steps[0]; const k = q.schritt || steps.findIndex((x) => x.id === q.id) + 1;
@@ -162,8 +164,8 @@ function run(view, { mode, pool, title }) {
         <div class="opts">${q.order.map((o, k) => {
           const cls = checked ? (o.richtig ? 'right' : picked.has(o.i) ? 'wrong' : '') : '';
           return `<button class="opt ${cls}" data-i="${o.i}" aria-pressed="${picked.has(o.i)}" ${checked ? 'disabled' : ''}><span class="k">${String.fromCharCode(65 + k)}</span><span>${esc(o.text)}</span>${checked && o.warum ? `<span class="why">${esc(o.warum)}</span>` : ''}</button>`; }).join('')}</div>
-        ${checked && (q.erklaerung || q.norm) ? `<div class="ruled a"><div class="margin">${esc(q.norm || '')}</div><div class="body">${rich(q.erklaerung || '')}${q.quelle ? `<div class="src">Fundstelle: ${esc(q.quelle)}</div>` : ''}${herkunft(q)}</div></div>` : ''}
-        ${checked ? flagButtons(q.id) : ''}
+        ${checked && (q.erklaerung || q.norm) ? `<div class="ruled a"><div class="margin">${esc(q.norm || '')}</div><div class="body">${nl(rich(q.erklaerung || ''), q.norm)}${q.quelle ? `<div class="src">Fundstelle: ${esc(q.quelle)}</div>` : ''}${herkunft(q)}</div></div>` : ''}
+        ${checked ? normChips([q.norm, ...(q.optionen || []).filter((o) => o.richtig && /§/.test(o.text)).map((o) => o.text)]) + flagButtons(q.id) : ''}
       </div>
       <button class="btn btn--primary btn--block" id="next" style="margin-top:14px" ${picked.size || checked || (calc && typed.trim()) ? '' : 'disabled'}>${mode === 'training' && !checked ? 'Antwort prüfen' : i + 1 < qs.length ? 'Nächste Frage' : 'Auswerten'}</button>`;
     view.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
@@ -171,6 +173,7 @@ function run(view, { mode, pool, title }) {
       if (multi) picked.has(k) ? picked.delete(k) : picked.add(k); else picked = new Set([k]);
       draw();
     });
+    bindGesetz(view, { klausur: mode === 'klausur' });
     if (checked) bindFlags(view, q.id, draw);
     const inp = view.querySelector('#calc');
     if (inp && !checked) {
@@ -226,8 +229,9 @@ function run(view, { mode, pool, title }) {
       </div>
       <h2>Nach Lernblock</h2>
       <table class="table"><tr><th>Block</th><th>Richtig</th></tr>${Object.entries(perBlock).map(([b, [r, n]]) => `<tr><td><a href="#/bloecke/${b}">${esc(b)}</a> ${esc(blockById(b)?.titel || fachName(b))}</td><td>${r}/${n}</td></tr>`).join('')}</table>
-      ${mode === 'klausur' ? `<h2>Lösungen</h2>${answers.map(({ q, ok }) => `<details class="panel" style="margin-bottom:8px"><summary>${ok ? '✓' : '✗'} ${esc(q.frage)}</summary><div class="small" style="margin-top:8px"><b>Richtig:</b> ${q.typ === 'rechnen' ? fmt(q) : q.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; ')}</div>${q.erklaerung ? `<div class="small">${rich(q.erklaerung)}</div>` : ''}${q.norm ? `<div class="small muted">${esc(q.norm)}</div>` : ''}</details>`).join('')}` : ''}
+      ${mode === 'klausur' ? `<h2>Lösungen</h2>${answers.map(({ q, ok }) => `<details class="panel" style="margin-bottom:8px"><summary>${ok ? '✓' : '✗'} ${esc(q.frage)}</summary><div class="small" style="margin-top:8px"><b>Richtig:</b> ${q.typ === 'rechnen' ? fmt(q) : q.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; ')}</div>${q.erklaerung ? `<div class="small">${rich(q.erklaerung)}</div>` : ''}${q.norm ? `<div class="small muted">${esc(q.norm)}</div>${normChips([q.norm])}` : ''}</details>`).join('')}` : ''}
       <div class="btn-row" style="margin-top:16px"><a class="btn btn--primary" href="#/pruefen">Neue Runde</a><a class="btn" href="#/pruefen/runde/${progress.exams.at(-1).t}">Runde im Detail</a><a class="btn" href="#/karten/faellig">Karten lernen</a></div>`;
+    bindGesetz(view);
   };
   draw();
 }

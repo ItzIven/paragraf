@@ -1,0 +1,183 @@
+// Gesetzesleser: als Fenster neben Karte/Frage und als eigene Seite (#/gesetze).
+// Texte: amtliche Fassungen von gesetze-im-internet.de, umgewandelt mit tools/gesetze (gemeinfrei, § 5 UrhG).
+import { esc, toast } from './ui.js';
+import { setLaws, linkify, refs, refStr, parseRef, label, onlyLaw, lawKey } from './normen.js';
+
+const CACHE = 'paragraf-gesetze';
+let index = [], stand = '', ready = false, box = null, last = null;
+const mem = new Map();
+const verlauf = []; // zuletzt geöffnete Paragrafen
+
+const url = (g) => `content/gesetze/${g.k.toLowerCase()}.json?v=${g.build}`;
+const store = async () => { try { return await caches.open(CACHE); } catch { return null; } };
+
+export async function initGesetz() {
+  try { const v = await fetch('content/gesetze/index.json').then((r) => r.json()); index = v.gesetze; stand = v.stand.split('-').reverse().join('.'); setLaws(index); ready = true; } catch { return; }
+  setTimeout(vorladen, 4000);
+}
+
+async function fetchLaw(g) {
+  const c = await store(), hit = await c?.match(url(g));
+  if (hit) return hit;
+  const r = await fetch(url(g)); if (!r.ok) throw new Error('nicht geladen');
+  try { await c?.put(url(g), r.clone()); } catch { /* kein Platz */ }
+  return r;
+}
+async function law(k) {
+  if (!mem.has(k)) {
+    const p = fetchLaw(index.find((g) => g.k === k)).then((r) => r.json());
+    mem.set(k, p); p.catch(() => mem.delete(k));
+  }
+  return mem.get(k);
+}
+// Alle Gesetze im Hintergrund für offline ablegen (rund 1,5 MB Übertragung) und alte Fassungen entfernen
+async function vorladen() {
+  if (!navigator.onLine || navigator.connection?.saveData) return;
+  const c = await store(); if (!c) return;
+  try {
+    for (const g of index) if (!(await c.match(url(g)))) { const r = await fetch(url(g)); if (r.ok) await c.put(url(g), r); }
+    const ok = new Set(index.map((g) => new URL(url(g), location.href).href));
+    for (const q of await c.keys()) if (!ok.has(q.url)) await c.delete(q);
+  } catch { /* beim nächsten Start erneut */ }
+}
+
+/* ---- Verweise in Karten, Fragen und Schemata ---- */
+export const gesetzButton = () => (ready ? '<button type="button" class="btn btn--ghost ges-btn" data-gesetz>§ Gesetz</button>' : '');
+export const nl = (html, norm = '', strict = false) => (ready ? linkify(html, strict ? { strict: true } : { law: onlyLaw(norm) }) : html);
+export function normChips(texts) {
+  const r = ready ? refs(texts).slice(0, 10) : [];
+  return r.length ? `<div class="norm-chips"><span class="small muted">Im Gesetz nachlesen</span>${r.map((x) => `<button type="button" class="chip" data-ref="${refStr(x)}">${esc(label(x))}</button>`).join('')}</div>` : '';
+}
+export function bindGesetz(root, opt = {}) {
+  root.querySelectorAll('[data-gesetz]').forEach((b) => b.onclick = () => openGesetz(null, opt));
+  root.querySelectorAll('[data-ref]').forEach((b) => b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openGesetz(parseRef(b.dataset.ref), opt); });
+}
+
+export function openGesetz(ref, opt = {}) {
+  box ||= document.getElementById('gesetz');
+  const vorher = document.activeElement;
+  box.hidden = false; document.body.classList.add('gesetz-offen');
+  const r = reader(box, { ...opt, close: () => { closeGesetz(); vorher?.focus?.(); } });
+  r.go(ref || last);
+  document.addEventListener('keydown', onEsc);
+}
+export function closeGesetz() {
+  const b = document.getElementById('gesetz'); if (!b || b.hidden) return;
+  b.hidden = true; b.innerHTML = ''; document.body.classList.remove('gesetz-offen'); document.removeEventListener('keydown', onEsc);
+}
+const onEsc = (e) => { if (e.key === 'Escape') closeGesetz(); };
+
+/* ---- Leser ---- */
+// Eingabe wie "173 AO", "§ 15a UStG" oder "EStG 9"
+function sprung(q) {
+  const m = /^§*\s*(\d+[a-z]?)\s*([A-Za-z]+)?$/i.exec(q.trim()) || (/^([A-Za-z]+)\s*§*\s*(\d+[a-z]?)$/.exec(q.trim()) || []).map((x, i, a) => [a[0], a[2], a[1]][i]);
+  return m?.[1] ? { n: m[1].toLowerCase(), k: m[2] && lawKey(m[2]) } : null;
+}
+
+export function reader(el, { seite, klausur, close } = {}) {
+  let back = [];                 // Rücksprung nach Querverweisen
+  const head = (titel, sub, zurueck) => `<div class="ges-head">${zurueck ? '<button type="button" class="btn btn--ghost" data-back aria-label="Zurück">←</button>' : ''}<div class="ges-titel"><b>${titel}</b>${sub ? `<span class="small muted">${sub}</span>` : ''}</div>${close ? '<button type="button" class="btn" data-close aria-label="Gesetz schließen">Schließen</button>' : ''}</div>`;
+  const common = (zurueck) => { el.querySelector('[data-close]')?.addEventListener('click', close); el.querySelector('[data-back]')?.addEventListener('click', zurueck); };
+  const fehler = () => { el.innerHTML = `${head('Gesetz nicht verfügbar', '', true)}<div class="ges-body"><p>Dieses Gesetz ist noch nicht auf dem Gerät gespeichert. Mit Internetverbindung wird es automatisch geladen.</p></div>`; common(start); };
+
+  function start() {
+    last = null; back = [];
+    el.innerHTML = `${head(seite ? '<span class="ges-h1">Gesetze</span>' : 'Gesetze', '', false)}<div class="ges-body">
+      <form><input class="input" type="search" placeholder="Paragraf öffnen, z. B. 173 AO" aria-label="Paragraf öffnen" autocomplete="off" enterkeyhint="go"></form>
+      ${verlauf.length ? `<div class="chips">${verlauf.map((v) => `<button type="button" class="chip" data-open="${v.k}|${v.n}">§ ${v.n} ${v.k}</button>`).join('')}</div>` : ''}
+      <div class="ges-liste">${index.map((g) => `<button type="button" data-law="${g.k}"><b>${g.k}</b><span>${esc(g.titel)}</span></button>`).join('')}</div>
+      <p class="small muted">Quelle: gesetze-im-internet.de, abgerufen am ${stand}. Maßgeblich bleibt der Rechtsstand deiner amtlichen Handbücher.</p></div>`;
+    common(); const inp = el.querySelector('input');
+    el.querySelector('form').onsubmit = (e) => { e.preventDefault(); const s = sprung(inp.value); if (s?.k) para({ k: s.k, n: s.n }); else if (lawKey(inp.value.trim())) liste(lawKey(inp.value.trim())); else toast('Bitte Paragraf und Gesetz angeben, z. B. 173 AO'); };
+    el.querySelectorAll('[data-law]').forEach((b) => b.onclick = () => liste(b.dataset.law));
+    el.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const [k, n] = b.dataset.open.split('|'); para({ k, n }); });
+  }
+
+  async function liste(k, q = '') {
+    let g; try { g = await law(k); } catch { return fehler(); }
+    last = { k };
+    el.innerHTML = `${head(k, esc(g.titel), true)}<div class="ges-body"><input class="input" type="search" value="${esc(q)}" placeholder="${klausur ? 'Nummer oder Überschrift' : 'Nummer, Überschrift oder Wort im Text'}" aria-label="Im ${k} suchen" autocomplete="off">
+      <div class="ges-inhalt"></div><p class="small muted">${esc(g.stand)}</p></div>`;
+    common(start);
+    const inp = el.querySelector('input'), out = el.querySelector('.ges-inhalt');
+    const zeile = (x, extra = '') => `<button type="button" data-n="${esc(x.n)}"><b>${/^\d/.test(x.n) ? '§ ' : ''}${esc(x.n)}</b><span>${esc(x.t || '')}${extra}</span></button>`;
+    const draw = () => {
+      const s = inp.value.trim().toLowerCase().replace(/^§+\s*/, '');
+      let html = '';
+      if (!s) html = g.p.map((x) => (x.g ? `<h4 class="l${Math.min(x.l, 4)}">${esc(x.g)}</h4>` : zeile(x))).join('');
+      else {
+        const p = g.p.filter((x) => x.n), nr = /^\d/.test(s);
+        const kopf = p.filter((x) => (nr ? x.n.startsWith(s) : (x.t || '').toLowerCase().includes(s)));
+        const text = klausur || s.length < 3 ? [] : p.filter((x) => !kopf.includes(x) && x.a.some((l) => l.toLowerCase().includes(s))).slice(0, 60);
+        html = kopf.map((x) => zeile(x)).join('') + (text.length ? `<h4 class="l1">Im Text</h4>${text.map((x) => { const l = x.a.find((y) => y.toLowerCase().includes(s)).trim(), i = l.toLowerCase().indexOf(s); return zeile(x, `<small>…${esc(l.slice(Math.max(0, i - 40), i))}<mark>${esc(l.slice(i, i + s.length))}</mark>${esc(l.slice(i + s.length, i + s.length + 60))}…</small>`); }).join('')}` : '')
+          || '<p class="muted">Nichts gefunden.</p>';
+      }
+      out.innerHTML = html;
+      out.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => para({ k, n: b.dataset.n }));
+    };
+    let t; inp.oninput = () => { clearTimeout(t); t = setTimeout(draw, 150); };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { clearTimeout(t); draw(); out.querySelector('[data-n]')?.click(); } };
+    draw(); el.querySelector('.ges-body').scrollTop = 0;
+  }
+
+  async function para(ref, keep) {
+    let g; try { g = await law(ref.k); } catch { return fehler(); }
+    const P = g.p.filter((x) => x.n), i = P.findIndex((x) => x.n === ref.n), x = P[i];
+    if (!x) { toast(`§ ${ref.n} ${ref.k} gibt es nicht`); return liste(ref.k); }
+    if (!keep) back = [];
+    last = ref;
+    const v = verlauf.findIndex((y) => y.k === ref.k && y.n === ref.n); if (v >= 0) verlauf.splice(v, 1);
+    if (/^\d/.test(ref.n)) verlauf.unshift({ k: ref.k, n: ref.n }); verlauf.splice(6);
+    const { hit, von, bis, satz } = ziel(x.a, ref);
+    const zahl = /^\d/.test(x.n);
+    let html = '', tab = false;
+    x.a.forEach((l, j) => {
+      const d = /^\t*/.exec(l)[0].length, t = l.slice(d);
+      if (t.startsWith('|')) { html += `${tab ? '' : '<div class="tbl"><table class="table">'}<tr>${t.slice(1, -1).split('|').map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`; tab = true; return; }
+      if (tab) { html += '</table></div>'; tab = false; }
+      let h = linkify(esc(t), { own: ref.k });
+      if (j === satz?.zeile) h = markSatz(h, satz.nr);
+      html += `<p class="d${Math.min(d, 5)}${j === hit ? ' treffer' : ''}${von != null && j >= von && j < bis ? ' absatz' : ''}">${h.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, '<i class="sn">$&</i>')}</p>`;
+    });
+    if (tab) html += '</table></div>';
+    el.innerHTML = `${head(`${zahl ? '§ ' : ''}${esc(x.n)} ${ref.k}`, esc(x.t || ''), true)}<div class="ges-body ges-text">${html}
+      <p class="small muted">${esc(g.stand)}. <a href="https://www.gesetze-im-internet.de/${g.slug}/${zahl ? `__${esc(x.n)}` : 'index'}.html" target="_blank" rel="noopener">Amtliche Fassung</a></p></div>
+      <div class="ges-fuss"><button type="button" class="btn" data-p="${i - 1}" ${i ? '' : 'disabled'}>← ${i ? esc(P[i - 1].n) : ''}</button><button type="button" class="btn" data-inhalt>Inhalt ${ref.k}</button><button type="button" class="btn" data-p="${i + 1}" ${P[i + 1] ? '' : 'disabled'}>${P[i + 1] ? esc(P[i + 1].n) : ''} →</button></div>`;
+    common(() => { const b = back.pop(); if (b) para(b, true); else liste(ref.k); });
+    el.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => para({ k: ref.k, n: P[b.dataset.p].n }));
+    el.querySelector('[data-inhalt]').onclick = () => liste(ref.k);
+    el.querySelectorAll('[data-ref]').forEach((b) => b.onclick = () => { back.push(ref); para(parseRef(b.dataset.ref), true); });
+    const body = el.querySelector('.ges-body'), z = el.querySelector('.treffer') || el.querySelector('.absatz');
+    if (seite) window.scrollTo(0, 0); else body.scrollTop = 0;
+    z?.scrollIntoView({ block: hit === von ? 'start' : 'center' });
+  }
+
+  return { go: (r) => (!ready ? fehler() : !r ? start() : r.n ? para({ ...r, k: lawKey(r.k) || r.k }) : lawKey(r.k) ? liste(lawKey(r.k)) : start()) };
+}
+
+const HOCH = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const hoch = (n) => [...String(n)].map((c) => HOCH[c]).join('');
+const hatSatz = (l, n) => new RegExp(`(?<![${HOCH}])${hoch(n)}(?![${HOCH}])`).test(l);
+
+// Zeile der Fundstelle suchen: Absatz → Satz → Nummer → Buchstabe
+export function ziel(a, r) {
+  let von = 0, bis = a.length, hit = null, satz = null;
+  if (r.abs) {
+    von = a.findIndex((l) => l.startsWith(`(${r.abs})`)); if (von < 0) return {};
+    const e = a.findIndex((l, j) => j > von && /^\(\d+[a-z]?\)/.test(l)); bis = e < 0 ? a.length : e; hit = von;
+  } else if (!r.nr && !r.satz) return {};
+  let ab = von;
+  if (r.satz && r.satz !== '1') { const j = a.findIndex((l, i) => i >= von && i < bis && !l.startsWith('\t') && hatSatz(l, r.satz)); if (j >= 0) { ab = hit = j; satz = { zeile: j, nr: r.satz }; } }
+  if (r.nr) {
+    const j = a.findIndex((l, i) => i >= ab && i < bis && new RegExp(`^\\t${r.nr}\\.`).test(l));
+    if (j >= 0) {
+      hit = j; satz = null;
+      let e = a.findIndex((l, i) => i > j && (!l.startsWith('\t') || /^\t\d+[a-z]?\./.test(l))); if (e < 0) e = bis;
+      if (r.bst) { const b = a.findIndex((l, i) => i > j && i < e && new RegExp(`^\\t\\t${r.bst}\\)`).test(l)); if (b >= 0) hit = b; }
+      if (r.nsatz && r.nsatz !== '1') { const s = a.findIndex((l, i) => i >= hit && i < e && hatSatz(l, r.nsatz)); if (s >= 0) { hit = s; satz = { zeile: s, nr: r.nsatz }; } }
+    }
+  } else if (r.bst) { const b = a.findIndex((l, i) => i >= ab && i < bis && new RegExp(`^\\t${r.bst}\\)`).test(l)); if (b >= 0) hit = b; }
+  return { hit, von: r.abs ? von : null, bis, satz };
+}
+// Satz mit amtlicher Satznummer hervorheben (bis zur nächsten Satznummer)
+const markSatz = (h, n) => h.replace(new RegExp(`(?<![${HOCH}])${hoch(n)}(?![${HOCH}])[^${HOCH}]*`), '<mark>$&</mark>');

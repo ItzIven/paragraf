@@ -2,6 +2,7 @@ import { progress, commit } from '../store.js';
 import { db, fachName, cardsFor, questionsFor, blockById } from '../content.js';
 import { CONFIG } from '../config.js';
 import { esc, sheet, toast, pct } from '../ui.js';
+import { nl, bindGesetz } from '../gesetz.js';
 import { blockSeries, chart, pill } from '../stats.js';
 
 const STATUS = ['Offen', 'Begonnen', 'Gelernt', 'Klausurfest'];
@@ -50,7 +51,7 @@ function openBlock(id, view) {
     <div class="body stack">
       <h2 style="margin:0">${esc(b.titel)}</h2>
       <p class="small muted" style="margin:0">${fachName(b.fach)}, Stufe ${b.stufe}, Lehrplan-PDF S. ${b.lehrplanSeite}</p>
-      ${b.normen ? `<p><b>Normanker:</b> ${esc(b.normen)}</p>` : ''}
+      ${b.normen ? `<p><b>Normanker:</b> ${nl(esc(b.normen), b.normen, true)}</p>` : ''}
       ${answers.length ? `<p class="small">Trefferquote zuletzt: <b>${pct(answers.filter(Boolean).length, answers.length)} %</b> aus ${answers.length} Antworten</p>` : ''}
       ${series.length ? `<div><div class="small muted">Verlauf der letzten ${series.length} Runde${series.length > 1 ? 'n' : ''} (Linie = 50 %)</div>${chart(series)}</div>` : ''}
       <div><div class="small muted">Wie sicher bist du?</div>
@@ -62,6 +63,7 @@ function openBlock(id, view) {
       ${schemas.length ? `<details ${schemas.length < 4 ? 'open' : ''}><summary><b>${schemas.length} ${schemas.length === 1 ? 'Schema' : 'Schemata'}</b></summary><div class="link-list">${schemas.map((s) => `<a href="#/schemata/${s.id}">${esc(s.titel)}</a>`).join('')}</div></details>` : ''}
       ${!nCards && !nQ ? '<p class="small muted">Für diesen Block sind noch keine Inhalte freigegeben.</p>' : ''}
     </div></div>`, (el, close) => {
+    bindGesetz(el);
     el.querySelectorAll('[data-s]').forEach((btn) => btn.onclick = () => {
       progress.blocks[id] = { status: Number(btn.dataset.s), t: Date.now() }; commit();
       toast(`${id}: ${STATUS[btn.dataset.s]}`); close(); render(view, []);

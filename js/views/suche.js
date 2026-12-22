@@ -1,5 +1,6 @@
 import { db } from '../content.js';
 import { esc, rich, zahl } from '../ui.js';
+import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
 import { flag, flagButtons, bindFlags, herkunft } from '../marken.js';
 
 // #/suche · #/suche/<Begriff>: durchsucht Karten, Fragen und Schemata
@@ -42,8 +43,8 @@ export function render(view, [q]) {
       const { typ, x } = hits[d.dataset.i], b = d.querySelector('.body');
       const draw = () => {
         const sv = x.sachverhalt || x.fallSachverhalt;
-        const lsg = typ === 'Karte' ? rich(x.back) : `${sv ? rich(sv) : ''}<p><b>Lösung:</b> ${x.typ === 'rechnen' ? zahl(x.loesung, x.einheit) : x.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; ')}</p>${rich(x.erklaerung || '')}`;
-        b.innerHTML = `${lsg}<p class="muted">${esc(x.norm || '')} ${herkunft(x)}</p>${flagButtons(x.id)}`; bindFlags(b, x.id, draw);
+        const lsg = typ === 'Karte' ? nl(rich(x.back), x.norm) : `${sv ? rich(sv) : ''}<p><b>Lösung:</b> ${x.typ === 'rechnen' ? zahl(x.loesung, x.einheit) : x.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; ')}</p>${nl(rich(x.erklaerung || ''), x.norm)}`;
+        b.innerHTML = `${lsg}<p class="muted">${esc(x.norm || '')} ${herkunft(x)}</p>${normChips([x.norm])}${flagButtons(x.id)}`; bindGesetz(b); bindFlags(b, x.id, draw);
       };
       if (d.open) draw();
     });

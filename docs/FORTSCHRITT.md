@@ -1,10 +1,10 @@
 # Fortschritt „Paragraf“
 
-Stand: 22.12.2026, Version 0.4.0. Gesamt: **92 %** (gewichtet).
+Stand: 22.12.2026, Version 0.5.0. Gesamt: **92 %** (gewichtet).
 
 | Bereich | Gewicht | Stand | Offen |
 |---|---:|---:|---|
-| Grundfunktionen (Profile, Karten, Schemata, Prüfen, Lernblöcke, Einstellungen, offline) | 20 % | 97 % | Neu: Suche, Merken/Fehler melden, Gesamtstand, Quellenfilter, neue Karten gemischt über alle Fächer. Offen: Feinschliff nach echtem Gebrauch |
+| Grundfunktionen (Profile, Karten, Schemata, Prüfen, Lernblöcke, Einstellungen, offline) | 20 % | 97 % | Neu: Gesetze zum Nachschlagen (19 Gesetze, offline), Suche, Merken/Fehler melden, Gesamtstand, Quellenfilter, neue Karten gemischt über alle Fächer. Offen: Feinschliff nach echtem Gebrauch |
 | Klausurfunktionen | 10 % | 100 % | Fertig: Rechnen, Fälle, Punkte/Notenpunkte, Filter „Nur Fälle/Nur Rechnen“, Rückblick auf Runden mit eigener/richtiger Antwort. Statistik je Block (Verlauf je Runde, schwächste Blöcke der letzten 30 Tage mit Trend) |
 | Sync iPhone/iPad und Login (Supabase) | 10 % | 85 % | Projekt in Frankfurt, Schema, Registrierung aus, Admin-Upload aus der App; alle 5 Fächer hochgeladen (27.11.2026); Zugangscode für Nutzer ohne Konto (28.11.2026, getestet). Offen: Test auf iPhone/iPad, weitere Konten |
 | Veröffentlichung (GitHub Pages, Home-Bildschirm) | 5 % | 80 % | Online unter itziven.github.io/paragraf; offen: Test auf iPhone/iPad |

@@ -1,5 +1,6 @@
 import { device, activeProfile, loadProfile, onChange } from './store.js';
 import { loadContent, refreshRemote, applyQuelle, hasOnline } from './content.js';
+import { initGesetz, closeGesetz } from './gesetz.js';
 import { $, $$, toast } from './ui.js';
 import { renderGate } from './views/profiles.js';
 import * as heute from './views/heute.js';
@@ -9,13 +10,14 @@ import * as schemata from './views/schemata.js';
 import * as pruefen from './views/pruefen.js';
 import * as suche from './views/suche.js';
 import * as marken from './views/marken.js';
+import * as gesetze from './views/gesetze.js';
 import * as einstellungen from './views/einstellungen.js';
 
-const routes = { heute, bloecke, karten, schemata, pruefen, suche, marken, einstellungen };
+const routes = { heute, bloecke, karten, schemata, pruefen, suche, marken, gesetze, einstellungen };
 let current = null;
 
 function route() {
-  const view = $('#view');
+  const view = $('#view'); closeGesetz();
   if (!activeProfile()) { document.body.classList.add('gated'); $('.nav').hidden = true; renderGate(view, start); return; }
   $('.nav').hidden = false;
   const [name, ...params] = (location.hash.replace(/^#\/?/, '') || 'heute').split('/');
@@ -42,7 +44,7 @@ window.addEventListener('hashchange', route);
 onChange(() => current?.onStoreChange?.());
 
 (async function boot() {
-  await loadContent();
+  await Promise.all([loadContent(), initGesetz()]);
   if (device.active && activeProfile()) await start(device.active); else route();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
