@@ -16,7 +16,7 @@ Pro Sitzung genau eine Etappe: die erste, die nicht erledigt ist.
 
 ## Stand je Bereich
 
-Stand: 29.12.2026, Version 0.8.2. Gesamt: **92 %** (gewichtet).
+Stand: 29.12.2026, Version 0.8.3. Gesamt: **92 %** (gewichtet).
 
 | Bereich | Gewicht | Stand | Offen |
 |---|---:|---:|---|
