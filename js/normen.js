@@ -1,5 +1,6 @@
 // Erkennt Normzitate in Texten ("§ 9 Abs. 1 Satz 3 Nr. 4 EStG") und ordnet sie einem mitgelieferten Gesetz zu.
 // Lieber kein Verweis als ein falscher: unbekannte Gesetze und alte Fassungen (a. F.) bleiben reiner Text.
+import { rcites, rwahl, istRili, titel } from './richtlinien.js';
 const known = new Map(); // Kürzel -> Set der vorhandenen Paragrafen
 export const setLaws = (list) => list.forEach((g) => known.set(g.k, new Set(g.n)));
 export const isKnown = (k, n) => known.get(k)?.has(n) || false;
@@ -83,14 +84,15 @@ export function cites(text, opt = {}) {
   return out;
 }
 
-export const refStr = (r) => [r.k, r.n, r.abs, r.satz, r.nr, r.bst, r.nsatz].map((x) => x || '').join('|');
-export const parseRef = (s) => { const [k, n, abs, satz, nr, bst, nsatz] = s.split('|'); return { k, n, abs, satz, nr, bst, nsatz }; };
-export const label = (r) => r.teil ? `§ ${r.n}${r.abs ? ` Abs. ${r.abs}` : ''}${r.satz ? ` S. ${r.satz}` : ''}${r.nr ? ` Nr. ${r.nr}` : ''}${r.nsatz ? ` S. ${r.nsatz}` : ''}${r.bst ? ` Buchst. ${r.bst}` : ''} ${r.k}` : `§ ${(r.text || r.n).replace(/^§§?\s?/, '')} ${r.k}`;
+export const refStr = (r) => [r.k, r.n, r.abs, r.satz, r.nr, r.bst, r.nsatz, r.wort].map((x) => x || '').join('|').replace(/\|$/, '');
+export const parseRef = (s) => { const [k, n, abs, satz, nr, bst, nsatz, wort] = s.split('|'); return { k, n, abs, satz, nr, bst, nsatz, wort }; };
+export const label = (r) => istRili(r.k) ? `${titel(r.n, r.k)}${r.abs && !r.n.endsWith(`(${r.abs})`) ? `, Abs. ${r.abs}` : ''}${r.nr ? `, Nr. ${r.nr}` : ''}${r.wort ? ` „${r.wort}“` : ''}` : r.teil ? `§ ${r.n}${r.abs ? ` Abs. ${r.abs}` : ''}${r.satz ? ` S. ${r.satz}` : ''}${r.nr ? ` Nr. ${r.nr}` : ''}${r.nsatz ? ` S. ${r.nsatz}` : ''}${r.bst ? ` Buchst. ${r.bst}` : ''} ${r.k}` : `§ ${(r.text || r.n).replace(/^§§?\s?/, '')} ${r.k}`;
 
 // Fertiges HTML (aus rich/esc) mit antippbaren Normen versehen
 export function linkify(html, opt = {}) {
   let out = '', p = 0;
-  for (const c of cites(html, opt)) { if (c.start < p) continue; out += html.slice(p, c.start) + (EXTERN[c.k] ? `<a class="nl" href="https://www.gesetze-im-internet.de/${EXTERN[c.k]}/__${c.n}.html" target="_blank" rel="noopener" title="§ ${c.n} ${c.k}, amtliche Fassung im Internet">${c.text}</a>` : `<button type="button" class="nl" data-ref="${refStr(c)}" title="${label(c)}">${c.text}</button>`); p = c.end; }
+  const rili = opt.rili === false ? [] : rcites(html, { wahl: opt.rwahl });
+  for (const c of [...cites(html, opt), ...rili].sort((a, b) => a.start - b.start)) { if (c.start < p) continue; out += html.slice(p, c.start) + (EXTERN[c.k] ? `<a class="nl" href="https://www.gesetze-im-internet.de/${EXTERN[c.k]}/__${c.n}.html" target="_blank" rel="noopener" title="§ ${c.n} ${c.k}, amtliche Fassung im Internet">${c.text}</a>` : `<button type="button" class="nl" data-ref="${refStr(c)}" title="${label(c)}">${c.text}</button>`); p = c.end; }
   return out + html.slice(p);
 }
 // Nennt die Normangabe genau ein Gesetz, gilt es auch für Kurzverweise im Text
@@ -113,5 +115,6 @@ export function normCites(norm = '', opt = {}) { return cites(norm, { ...opt, st
 export function refs(texts) {
   const seen = new Map();
   for (const t of texts) for (const c of normCites(t || '')) if (!seen.has(label(c))) seen.set(label(c), c);
+  for (const t of texts) for (const c of rcites(t || '', { wahl: rwahl(t || '') })) if (!seen.has(label(c))) seen.set(label(c), c);
   return [...seen.values()];
 }

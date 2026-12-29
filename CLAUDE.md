@@ -114,3 +114,9 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 - Paragrafen-Links überall: `nl(html, norm)` für Lösungstexte, `nlNorm(norm)` für Normzeilen, `nlFrage(html)` vor der Antwort, `gesetzButton(norm)` nach der Antwort direkt zum Paragrafen. Neue Ansichten immer mit einer dieser Funktionen und `bindGesetz`.
 - Kurzverweise ohne Gesetz löst `wahl(norm)` in `js/normen.js` nur bei Eindeutigkeit auf. ZPO, StGB, StPO, InsO (`EXTERN`) öffnen die amtliche Seite im Internet.
 - Tests: `node tools/test/normlinks.mjs ../paragraf-inhalte/*.json` (mindestens 99 %), `python3 tools/test/normlinks.py ../paragraf-inhalte/{ao,ust,est,bilr,bdg}.json`.
+
+## Stand (30.12.2026, v0.10.0)
+- Richtlinien und Hinweise: `js/richtlinien.js` (Fundstellen erkennen), Texte in `content/richtlinien/` (EStR/H 2025, LStR/H 2026, KStR/H 2026, GewStR/H 2024, UStAE 2024, AEAO 2026), gelesen über denselben Leser (`js/gesetz.js`, `rziel`). Enthalten sind nur Abschnitte, die in den Inhalten zitiert sind.
+- Neue Inhalte: `node tools/test/richtlinien.mjs ../paragraf-inhalte/{ao,ust,est,bilr,bdg}.json` meldet „(Abschnitt fehlt)“. Dann den Paragrafen aus dem amtlichen Handbuch im eingebauten Browser holen (esth./lsth./ksth./gewsth./usth./ao.bundesfinanzministerium.de; je Abschnitt ein `.toc-container` mit `.richtext-margin-label`) und mit `tools/gesetze/richtlinien.py` ablegen. Text nie ändern, Quelle nennen (§ 5 Abs. 2, § 63 UrhG).
+- Neue Handbuch-Ausgaben (EStH 2026, UStH 2025) nach Erscheinen übernehmen. Bis dahin ist das Jahressteuergesetz 2026 dort nicht eingearbeitet.
+- Test: `python3 tools/test/richtlinien.py`.
