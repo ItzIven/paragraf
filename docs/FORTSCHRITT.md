@@ -6,19 +6,19 @@ Pro Sitzung genau eine Etappe: die erste, die nicht erledigt ist.
 | Nr. | Etappe | Stand |
 |---:|---|---|
 | 1 | Falltrainer für Klausurtechnik (lesen, Lücken, selbst schreiben, Punkteliste, Wiederholung) mit 2 AO-Fällen; neues Design | erledigt 29.12.2026 (v0.6.0) |
-| 2 | Lernplan bis zur Prüfung: Termin, Praxis 5 Std. und Theorie 10 Std. je Woche eintragbar; „Heute“ mit fälligen Karten, neuen Karten und Fällen, Prio A zuerst; alle Karten bis Ende Mai, Juni und Juli Klausuren; Wochenziel statt Tagesserie | offen |
+| 2 | Lernplan bis zur Prüfung: Termin, Praxis 5 Std. und Theorie 10 Std. je Woche eintragbar; „Heute“ mit fälligen Karten, neuen Karten und Fällen, Prio A zuerst; alle Karten bis Ende Mai, Juni und Juli Klausuren; Wochenziel statt Tagesserie | erledigt 29.12.2026 (v0.7.0); echten Prüfungstermin und Theoriezeiten in der App eintragen |
 | 3 | Gemischte Runden: verwechselbare Normen und Themen gegeneinander | offen |
 | 4 | FT-Einträge prüfen, je Sitzung ein Fach und höchstens 100: AO 0/329, USt 0/248, ESt 0/485, BilR 0/426, BdG 0/372 | offen |
 | 5 | Test auf iPhone und iPad, Checkliste für den Rest | offen |
 
 ## Stand je Bereich
 
-Stand: 29.12.2026, Version 0.6.0. Gesamt: **92 %** (gewichtet).
+Stand: 29.12.2026, Version 0.7.0. Gesamt: **92 %** (gewichtet).
 
 | Bereich | Gewicht | Stand | Offen |
 |---|---:|---:|---|
 | Grundfunktionen (Profile, Karten, Schemata, Prüfen, Lernblöcke, Einstellungen, offline) | 20 % | 97 % | Neu: Gesetze zum Nachschlagen (19 Gesetze, offline), Suche, Merken/Fehler melden, Gesamtstand, Quellenfilter, neue Karten gemischt über alle Fächer. Offen: Feinschliff nach echtem Gebrauch |
-| Klausurfunktionen | 10 % | 100 % | Fertig: Falltrainer mit 2 AO-Fällen, Rechnen, Fälle, Punkte/Notenpunkte, Filter „Nur Fälle/Nur Rechnen“, Rückblick auf Runden mit eigener/richtiger Antwort. Statistik je Block (Verlauf je Runde, schwächste Blöcke der letzten 30 Tage mit Trend) |
+| Klausurfunktionen | 10 % | 100 % | Fertig: Falltrainer mit 2 AO-Fällen, Lernplan mit Tagesliste und Wochenziel, Rechnen, Fälle, Punkte/Notenpunkte, Filter „Nur Fälle/Nur Rechnen“, Rückblick auf Runden mit eigener/richtiger Antwort. Statistik je Block (Verlauf je Runde, schwächste Blöcke der letzten 30 Tage mit Trend) |
 | Sync iPhone/iPad und Login (Supabase) | 10 % | 85 % | Projekt in Frankfurt, Schema, Registrierung aus, Admin-Upload aus der App; alle 5 Fächer hochgeladen (27.11.2026); Zugangscode für Nutzer ohne Konto (28.11.2026, getestet). Offen: Test auf iPhone/iPad, weitere Konten |
 | Veröffentlichung (GitHub Pages, Home-Bildschirm) | 5 % | 80 % | Online unter itziven.github.io/paragraf; offen: Test auf iPhone/iPad |
 | Inhalte AO | 15 % | 92 % | 224 Karten, 199 Fragen, 46 Schemata (davon FT 144/148/37). Offen: übernommene Einträge einzeln nachprüfen, weitere Fälle |

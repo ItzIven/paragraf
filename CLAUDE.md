@@ -87,3 +87,9 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 - Regeln stehen in `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`. Etappenplan in `docs/FORTSCHRITT.md`.
 - Falltrainer: `js/faelle.js` (Logik ohne DOM), `js/views/faelle.js`, Fälle in `content/faelle/`. Lernstand: `progress.faelle`, `progress.punkte`.
 - Tests: `node tools/test/faelle.mjs`, `python3 tools/test/ablauf.py` (Playwright, Server auf Port 8765).
+
+## Stand (29.12.2026, v0.7.0)
+- Lernplan: `js/plan.js` (Logik ohne DOM), `js/views/plan.js`. Lernstand: `progress.plan` (jüngerer Stand gewinnt), `progress.zeit` (Sekunden je Tag und Gerät). `settings.dailyGoal` wird nicht mehr benutzt.
+- Neue Karten je Tag: `neuLimit()` in `js/srs.js`, Prio A zuerst.
+- Tests: zusätzlich `node tools/test/plan.mjs`, `python3 tools/test/lernplan.py`.
+- Supabase Free: höchstens zwei aktive Projekte. Ist `paragraf` pausiert, gibt es weder Sync noch Upload.

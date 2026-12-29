@@ -1,6 +1,8 @@
 import { progress, activeProfile, today, syncState } from '../store.js';
 import { db, fachName, loginHint, questionsFor } from '../content.js';
-import { buildQueue, isNew } from '../srs.js';
+import { isNew, isDue, neuLimit, newToday } from '../srs.js';
+import * as P from '../plan.js';
+import { stunden } from './plan.js';
 import { esc, pct } from '../ui.js';
 import { alleFaelle, offenePunkte, stand as fallStand } from '../faelle.js';
 import { pfad } from './faelle.js';
@@ -10,13 +12,6 @@ export function render(view) {
   const p = activeProfile();
   const faecher = progress.settings.faecher;
   const cards = db.cards.filter((c) => faecher.includes(c.fach));
-  const queue = buildQueue(cards);
-  const doneToday = progress.days[today()] || 0;
-  const goal = progress.settings.dailyGoal;
-
-  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (13 - i)); return progress.days[today(d)] > 0; });
-  let streak = 0; for (let i = days.length - 1; i >= 0; i--) { if (days[i]) streak++; else if (i < days.length - 1) break; }
-
   const perFach = CONFIG.faecher.filter((f) => faecher.includes(f.id)).map((f) => {
     const bl = db.blocks.filter((b) => b.fach === f.id);
     const score = bl.reduce((s, b) => s + (progress.blocks[b.id]?.status || 0), 0);
@@ -42,22 +37,33 @@ export function render(view) {
   const offen = offenePunkte().length, faelle = alleFaelle();
   const fall = faelle.find((f) => !fallStand(f.id).versuche?.length) || [...faelle].sort((a, b) => fallStand(a.id).versuche.at(-1).t - fallStand(b.id).versuche.at(-1).t)[0];
   const letzter = fall && fallStand(fall.id).versuche?.at(-1);
-  const hero = fall ? `<section class="panel hero"><div class="row"><h2>Klausurtechnik</h2><span class="spacer"></span>${offen ? `<span class="pill pill--alt">${offen} ${offen === 1 ? 'vergessener Punkt' : 'vergessene Punkte'}</span>` : ''}</div>
-      <h3>${esc(fall.titel)}</h3>${pfad(fall, letzter && new Set(letzter.ok))}
-      <div class="btn-row"><a class="btn btn--primary" href="#/faelle/${fall.id}">Fall öffnen</a>${offen ? '<a class="btn" href="#/faelle/wiederholen">Wiederholen</a>' : '<a class="btn" href="#/faelle">Alle Fälle</a>'}</div></section>` : '';
-  const ziel = Math.min(100, pct(doneToday, goal));
+  // Heute dran: feste Reihenfolge, das erste Offene ist der Hauptknopf
+  const pl = P.plan(), h = today(), ab = P.abschnitt(h, pl), fw = P.faelleWoche();
+  const due = cards.filter((c) => isDue(c.id)).length, neu = Math.max(0, Math.min(neuLimit() - newToday(), cards.filter((c) => isNew(c.id)).length));
+  const liste = [
+    { n: due, titel: 'Karten wiederholen', info: `${due} fällig`, min: due * 0.5, href: '#/karten/wdh', da: cards.length },
+    { n: neu, titel: 'Neue Karten', info: `${neu} für heute, Prio A zuerst`, min: neu, href: '#/karten/neu', da: cards.length && ab !== 'vorbei' && (neu || newToday()) },
+    { n: offen, titel: 'Vergessene Punkte', info: `${offen} aus deinen Fällen`, min: offen * 2, href: '#/faelle/wiederholen', da: Object.keys(progress.punkte).length },
+    { n: Math.max(0, fw.ziel - fw.n), titel: ab === 'klausur' ? 'Fall oder Klausur schreiben' : 'Fall schreiben', info: `${fw.n} von ${fw.ziel} in dieser Woche`, min: fall?.minuten || 45, href: fall ? `#/faelle/${fall.id}` : '#/pruefen', da: fw.ziel, woche: true },
+  ].filter((x) => x.da);
+  if (ab === 'klausur') liste.unshift(liste.splice(liste.findIndex((x) => x.woche), 1)[0]);
+  const reihe = liste.filter(Boolean), dran = reihe.find((x) => x.n > 0), zeile = (x) => `<a class="todo ${x.n ? '' : 'fertig'} ${x === dran ? 'dran' : ''}" href="${x.href}"><i class="haken" aria-hidden="true">${x.n ? '' : '✓'}</i><span><b>${x.titel}</b><br><span class="small muted">${x.n || x.woche ? x.info : 'erledigt'}</span></span><span class="small muted">${x.n ? `${Math.max(1, Math.round(x.min))} Min.` : ''}</span></a>`;
+  const zeit = P.wochenzeit(), zielW = P.wochenziel(), folge = P.wochenFolge(), art = P.artAm(h, pl);
 
   view.innerHTML = `
     <div class="head"><div><h1>${hello}, ${esc(p.name)}</h1><div class="sub">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${p.session ? ` · Sync ${syncState.status}` : ''}</div></div><div class="head-btns"><a class="btn btn--ghost" href="#/gesetze">Gesetze</a><a class="btn btn--ghost" href="#/suche">Suche</a></div></div>
     ${loginHint()}
-    ${hero}
+    <section class="panel hero">
+      <div class="row"><h2>${ab === 'karten' ? 'Heute dran' : ab === 'klausur' ? 'Klausurphase' : 'Nach der Prüfung'}</h2><span class="spacer"></span><a class="pill pill--alt" href="#/plan">${ab === 'vorbei' ? 'Lernplan anpassen' : `noch ${P.tage(h, pl.pruefung)} Tage${pl.vorlaeufig ? ' (Termin prüfen)' : ''}`}</a></div>
+      <div class="todos">${reihe.map(zeile).join('') || '<p class="muted">Lade zuerst Inhalte, dann entsteht hier dein Tagesplan.</p>'}</div>
+      ${dran ? `<a class="btn btn--primary btn--block" href="${dran.href}">${dran.titel}</a>` : reihe.length ? '<p><b>Alles geschafft.</b> Wenn du noch Lust hast, nimm dir weitere Karten vor.</p><a class="btn btn--block" href="#/karten/mehr">10 weitere Karten</a>' : ''}
+    </section>
     <div class="today">
       <section class="panel due-card">
-        <h2 style="margin:0">Heute fällig</h2>
-        <div class="ringzeile"><div class="ring" style="--p:${ziel}" role="img" aria-label="Tagesziel ${ziel} Prozent"><b>${doneToday}</b><span>von ${goal}</span></div><div class="count">${queue.length}<small>Karten</small></div></div>
-        <div class="row small muted"><span>${streak ? `${streak} ${streak === 1 ? 'Tag' : 'Tage'} in Folge gelernt` : 'Noch keine Lernserie, heute geht es los'}</span></div>
-        <div class="streak" aria-hidden="true">${days.map((on) => `<i class="${on ? 'on' : ''}"></i>`).join('')}</div>
-        <a class="btn btn--primary" href="#/karten/faellig">${queue.length ? 'Karten lernen' : 'Neue Karten ansehen'}</a>
+        <h2 style="margin:0">Diese Woche</h2>
+        <div class="ringzeile"><div class="ring" style="--p:${Math.min(100, pct(zeit, zielW))}" role="img" aria-label="${stunden(zeit)} von ${stunden(zielW)} Stunden"><b>${stunden(zeit)}</b><span>von ${stunden(zielW)} Std.</span></div>
+        <div class="small muted">${art === 'theorie' ? 'Theoriephase' : 'Praxisphase'}<br>${folge ? `${folge} ${folge === 1 ? 'Woche' : 'Wochen'} in Folge geschafft` : zeit >= zielW ? 'Wochenziel geschafft' : `noch ${stunden(zielW - zeit)} Std. bis zum Wochenziel`}</div></div>
+        <a class="btn" href="#/plan">Lernplan öffnen</a>
       </section>
       <section class="panel stack">
         <h2 style="margin:0">Prüfungsreife</h2>
@@ -66,6 +72,7 @@ export function render(view) {
         <a class="btn" href="#/bloecke">Lernblöcke öffnen</a>
       </section>
     </div>
+    ${fall ? `<h2>Klausurtechnik</h2><a class="panel fall-karte" href="#/faelle/${fall.id}"><h3>${esc(fall.titel)}</h3>${pfad(fall, letzter && new Set(letzter.ok))}</a>` : ''}
     ${stand()}
     ${next ? `<h2>Als Nächstes</h2>
     <a class="reg-item" href="#/bloecke/${next.id}" data-status="${progress.blocks[next.id]?.status || 0}" style="text-decoration:none;color:inherit">

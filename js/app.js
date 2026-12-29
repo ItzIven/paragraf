@@ -12,10 +12,12 @@ import * as suche from './views/suche.js';
 import * as marken from './views/marken.js';
 import { loadFaelle } from './faelle.js';
 import * as faelle from './views/faelle.js';
+import { startZeit } from './plan.js';
+import * as plan from './views/plan.js';
 import * as gesetze from './views/gesetze.js';
 import * as einstellungen from './views/einstellungen.js';
 
-const routes = { heute, bloecke, karten, schemata, pruefen, suche, marken, gesetze, faelle, einstellungen };
+const routes = { heute, bloecke, karten, schemata, pruefen, suche, marken, gesetze, faelle, plan, einstellungen };
 let current = null;
 
 function route() {
@@ -25,7 +27,7 @@ function route() {
   const [name, ...params] = (location.hash.replace(/^#\/?/, '') || 'heute').split('/');
   const r = routes[name] || heute;
   current = r;
-  $$('.nav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.tab === name || (name === 'faelle' && a.dataset.tab === 'pruefen' && innerWidth < 760) || (!routes[name] && a.dataset.tab === 'heute')));
+  $$('.nav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.tab === name || (name === 'faelle' && a.dataset.tab === 'pruefen' && innerWidth < 760) || (name === 'plan' && a.dataset.tab === 'heute') || (!routes[name] && a.dataset.tab === 'heute')));
   $$('.nav a[aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
   view.innerHTML = '';
   r.render(view, params.map(decodeURIComponent));
@@ -43,6 +45,7 @@ async function start(profileId) {
 }
 
 window.addEventListener('hashchange', route);
+startZeit(() => !!activeProfile());
 onChange(() => current?.onStoreChange?.());
 
 (async function boot() {

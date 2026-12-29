@@ -1,6 +1,6 @@
 import { progress } from '../store.js';
 import { db, cardsFor, fachName, blockById, loginHint } from '../content.js';
-import { buildQueue, schedule, label, isNew, isDue } from '../srs.js';
+import { buildQueue, schedule, label, isNew, isDue, newToday } from '../srs.js';
 import { CONFIG } from '../config.js';
 import { esc, rich, shuffle } from '../ui.js';
 import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
@@ -14,6 +14,11 @@ export function render(view, [mode, arg]) {
   if (mode === 'fach') { deck = cardsFor({ fach: arg }); title = fachName(arg); }
   else if (mode === 'block') { deck = cardsFor({ block: arg }); title = `${arg} ${blockById(arg)?.titel || ''}`; }
   else if (mode === 'gemerkt') { const ids = new Set(flagged('merken').map(([id]) => id)); return session(view, shuffle(db.cards.filter((c) => ids.has(c.id))), 'Gemerkte Karten'); }
+  else if (['wdh', 'neu', 'mehr'].includes(mode)) {
+    deck = db.cards.filter((c) => faecher.includes(c.fach));
+    const q = mode === 'wdh' ? buildQueue(deck, { onlyDue: true }) : buildQueue(deck, mode === 'mehr' ? { newLimit: newToday() + 10 } : {}).filter((c) => isNew(c.id));
+    return session(view, q, mode === 'wdh' ? 'Wiederholen' : 'Neue Karten');
+  }
   else { deck = db.cards.filter((c) => faecher.includes(c.fach)); title = 'Fällige Karten'; }
   const queue = mode === 'block' ? [...deck.filter((c) => isDue(c.id) || isNew(c.id)), ...shuffle(deck.filter((c) => !isDue(c.id) && !isNew(c.id)))] : buildQueue(deck);
   session(view, queue, title);
@@ -26,7 +31,7 @@ function pick(view) {
   view.innerHTML = `
     <div class="head"><div><h1>Karteikarten</h1><div class="sub">${all.length} Karten in deinen Fächern</div></div></div>
     ${loginHint()}
-    <a class="panel row" href="#/karten/faellig" style="text-decoration:none;color:inherit"><div><h3>Heute fällig</h3><span class="small muted">Wiederholungen zuerst, dann neue Karten bis zu deinem Tageslimit</span></div><span class="spacer"></span><span class="result-big" style="font-size:2rem">${due}</span></a>
+    <a class="panel row" href="#/karten/faellig" style="text-decoration:none;color:inherit"><div><h3>Heute fällig</h3><span class="small muted">Wiederholungen zuerst, dann neue Karten aus deinem Lernplan</span></div><span class="spacer"></span><span class="result-big" style="font-size:2rem">${due}</span></a>
     <h2>Nach Fach</h2>
     <div class="register">${CONFIG.faecher.map((f) => { const n = cardsFor({ fach: f.id }).length; const nd = cardsFor({ fach: f.id }).filter((c) => isDue(c.id)).length;
       return `<a class="reg-item" href="#/karten/fach/${f.id}" style="text-decoration:none;color:inherit" data-status="0"><span class="code">${f.id}</span><span><span class="title">${f.name}</span><br><span class="meta">${n ? `${n} Karten · ${nd} fällig` : 'noch keine Inhalte'}</span></span><span></span></a>`; }).join('')}</div>
@@ -37,7 +42,7 @@ function session(view, queue, title) {
   let i = 0, shown = false, reviewed = 0;
   const total = queue.length;
   if (!total) {
-    view.innerHTML = `<div class="head"><h1>${esc(title)}</h1></div><div class="empty"><p><b>Für heute ist alles erledigt.</b></p><p>Neue Karten kommen morgen dazu. Du kannst einzelne Blöcke jederzeit unter „Lernblöcke“ wiederholen.</p><a class="btn" href="#/bloecke">Lernblöcke</a></div>`;
+    view.innerHTML = `<div class="head"><h1>${esc(title)}</h1></div><div class="empty"><p><b>Für heute ist alles erledigt.</b></p><p>Dein Lernplan verteilt die neuen Karten auf die Zeit bis zur Prüfung. Wenn du heute mehr schaffst, wird es später leichter.</p><div class="btn-row"><a class="btn btn--primary" href="#/heute">Zur Übersicht</a><a class="btn" href="#/karten/mehr">10 weitere Karten</a></div></div>`;
     return;
   }
   const draw = () => {

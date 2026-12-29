@@ -22,8 +22,7 @@ export function render(view, params = []) {
 
     <h2>Lernen</h2>
     <div class="panel stack">
-      <div class="field"><label for="goal">Tagesziel (Wiederholungen)</label><input class="input" id="goal" type="number" min="5" max="300" step="5" value="${s.dailyGoal}"></div>
-      <div class="field"><label for="new">Neue Karten pro Tag</label><input class="input" id="new" type="number" min="0" max="100" step="5" value="${s.newPerDay}"></div>
+      <a class="btn" href="#/plan">Lernplan und Wochenziel</a>
       <div><div class="small muted">Meine Fächer</div><div class="chips">${CONFIG.faecher.map((f) => `<button class="chip" data-fach="${f.id}" aria-pressed="${s.faecher.includes(f.id)}">${f.name}</button>`).join('')}</div></div>
       ${ft ? `<div><div class="small muted">Quelle der Inhalte</div><div class="chips">${Object.entries(QUELLEN).map(([k, l]) => `<button class="chip" data-q="${k}" aria-pressed="${(s.quelle || 'alle') === k}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">${ft} Einträge stammen aus dem Finanzwirt-Trainer. Sie wurden übernommen und stichprobenartig, aber nicht einzeln nachgeprüft.</p></div>` : ''}
       <a class="btn" href="#/marken">Markierte Inhalte (${flagged().length})</a>
@@ -61,8 +60,6 @@ export function render(view, params = []) {
   view.querySelectorAll('[data-scale]').forEach((b) => b.onclick = () => { device.fontScale = Number(b.dataset.scale); document.documentElement.style.setProperty('--scale', device.fontScale); saveDevice(); render(view); });
   view.querySelectorAll('[data-fach]').forEach((b) => b.onclick = () => { const f = b.dataset.fach; s.faecher = s.faecher.includes(f) ? s.faecher.filter((x) => x !== f) : [...s.faecher, f]; if (!s.faecher.length) s.faecher = [f]; commit(); render(view); });
   view.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { s.quelle = b.dataset.q; applyQuelle(); commit(); render(view); });
-  $('#goal').onchange = (e) => { s.dailyGoal = Math.max(5, Number(e.target.value) || 30); commit(); toast('Tagesziel gespeichert'); };
-  $('#new').onchange = (e) => { s.newPerDay = Math.max(0, Number(e.target.value) || 0); commit(); toast('Gespeichert'); };
   $('#switch').onclick = () => { logout(); location.hash = '#/'; location.reload(); };
   $('#del').onclick = () => sheet(`<h2 style="margin-top:0">Profil „${esc(p.name)}“ löschen?</h2><p>Der Lernstand auf diesem Gerät wird entfernt. Ein synchronisierter Stand bleibt im Sync-Konto erhalten.</p><div class="btn-row"><button class="btn" id="no">Abbrechen</button><button class="btn btn--primary" id="yes">Profil löschen</button></div>`, (el, close) => {
     el.querySelector('#no').onclick = close;

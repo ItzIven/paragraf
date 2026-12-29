@@ -1,6 +1,8 @@
 // Wiederholungsplanung nach dem SM-2-Prinzip, vereinfacht auf vier Bewertungen.
 // 1 = Nochmal, 2 = Schwer, 3 = Gut, 4 = Leicht
 import { progress, commit, today } from './store.js';
+import { db } from './content.js';
+import { plan, neueAm } from './plan.js';
 
 const DAY = 86400000;
 
@@ -37,14 +39,26 @@ export const isNew = (id) => !progress.cards[id];
 export const isDue = (id) => { const c = progress.cards[id]; return c && c.due <= Date.now(); };
 
 // Liefert die heutige Lernreihe: fällige Karten zuerst, dann neue bis zum Tageslimit
-export function buildQueue(cards, { newLimit = progress.settings.newPerDay, onlyDue = false } = {}) {
-  const due = cards.filter((c) => isDue(c.id)).sort((a, b) => progress.cards[a.id].due - progress.cards[b.id].due);
+export function buildQueue(cards, { newLimit = neuLimit(), onlyDue = false } = {}) {
+  const due = cards.filter((c) => isDue(c.id)).sort((a, b) => rang(a) - rang(b) || progress.cards[a.id].due - progress.cards[b.id].due);
   const fresh = onlyDue ? [] : mix(cards.filter((c) => isNew(c.id))).slice(0, Math.max(0, newLimit - newToday()));
   return [...due, ...fresh];
 }
 
-// Neue Karten reihum aus allen Fächern, je Fach nach Lernblock; sonst käme wochenlang nur ein Fach dran
+// Tagesmenge neuer Karten über alle gewählten Fächer: aus dem Lernplan oder fest eingestellt
+export function neuLimit() {
+  const p = plan(); if (!p.auto) return progress.settings.newPerDay;
+  return neueAm(db.cards.filter((c) => progress.settings.faecher.includes(c.fach) && isNew(c.id)).length, newToday(), today(), p);
+}
+// Prio A zuerst, dann gemischte Prioritäten mit A, dann der Rest
+const rang = (c) => { const p = db.blocks.find((b) => b.id === c.block)?.prio || 'C'; return p === 'A' ? 0 : p[0] === 'A' ? 1 : 2; };
+
+// Neue Karten je Prioritätsstufe reihum aus allen Fächern, je Fach nach Lernblock; sonst käme wochenlang nur ein Fach dran
 function mix(cards) {
+  const st = [[], [], []]; cards.forEach((c) => st[rang(c)].push(c));
+  return st.flatMap(reihum);
+}
+function reihum(cards) {
   const by = {};
   for (const c of cards) (by[c.fach] ||= []).push(c);
   const rows = Object.values(by).map((l) => l.sort((a, b) => (a.von ? 1 : 0) - (b.von ? 1 : 0) || String(a.block).localeCompare(String(b.block))));
@@ -54,7 +68,7 @@ function mix(cards) {
 }
 
 export function newToday() {
-  const s = startOfDay(Date.now());
+  let s = startOfDay(Date.now()); if (s > Date.now()) s -= DAY; // vor 4 Uhr zählt noch der Vortag
   return Object.values(progress.cards).filter((c) => (c.first || 0) >= s).length;
 }
 

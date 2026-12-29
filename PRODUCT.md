@@ -8,6 +8,8 @@
 - Schreiben vor Ankreuzen: Der Falltrainer verlangt eigenen Text. Abgehakt wird nur, was im Text steht.
 - Eine Abgrenzung hat immer drei Teile: Norm scheidet aus, fehlendes Merkmal, Tatsache aus dem Sachverhalt.
 - Vergessene Punkte kommen wieder: 1, 3, 7, 14, 30, 60 Tage. Ein Fehler setzt auf Anfang.
+- „Heute“ ist eine kurze Liste zum Abarbeiten mit genau einem Hauptknopf. Der Plan verteilt Versäumtes neu, statt Rückstände anzuhäufen.
+- Gemessen wird die Lernzeit je Woche, keine Tagesserie. Ein freier Tag ist kein Fehler.
 - Vor der Antwort nie Normen verraten. Das Gesetz ist wie in der Klausur jederzeit offen.
 - Automatische Hinweise („Paragraf steht in deinem Text“) bewerten nie. Die Entscheidung trifft der Lernende.
 - Fachlich nichts raten: vollständige Normangabe, Gesetz, Verwaltung und Rechtsprechung getrennt, Unsicheres vorher klären.

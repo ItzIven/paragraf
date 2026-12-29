@@ -21,6 +21,8 @@ export function emptyProgress() {
     answers: {},        // questionId -> { ok: [bool…letzte 5], t }
     days: {},           // 'YYYY-MM-DD' -> Anzahl Wiederholungen
     flags: {},          // id -> { art: 'merken'|'fehler'|null, note, t }
+    plan: null,         // Lernplan, siehe js/plan.js ({ …, t }); jüngerer Stand gewinnt
+    zeit: {},           // 'YYYY-MM-DD' -> { geräteId: Sekunden } (Zusatz '+' = von Hand eingetragen)
     faelle: {},         // fallId -> { gelesen, luecken: { r, n, t }, versuche: [{ t, ok: [punktId], n, sek }], t }
     punkte: {},         // 'fallId:punktId' -> { reps, miss, due, t } (vergessene Punkte)
     exams: [],          // { t, mode, faecher, n, right, perBlock }
@@ -44,6 +46,9 @@ export function loadProfile(id) {
 }
 
 export function logout() { device.active = null; saveDevice(); progress = emptyProgress(); }
+
+// Nur auf dem Gerät sichern, ohne Abgleich (laufende Lernzeit)
+export function saveLocal() { const p = activeProfile(); if (p) try { write(pKey(p.id), progress); } catch { /* voll */ } }
 
 let pushTimer;
 export function commit() {
@@ -113,6 +118,12 @@ function merge(local, remote) {
     const versuche = [...(a.versuche || []), ...(b.versuche || [])].filter((v) => !da.has(v.t) && da.add(v.t)).sort((x, y) => x.t - y.t).slice(-20);
     const luecken = (a.luecken?.t || 0) > (b.luecken?.t || 0) ? a.luecken : b.luecken || a.luecken;
     m.faelle[id] = { ...m.faelle[id], gelesen: a.gelesen || b.gelesen, luecken, versuche };
+  }
+  m.plan = (remote.plan?.t || 0) > (local.plan?.t || 0) ? remote.plan : local.plan || remote.plan || null;
+  m.zeit = { ...remote.zeit };
+  for (const [d, g] of Object.entries(local.zeit || {})) { // je Gerät zählt der eigene, höhere Stand; von Hand gilt das eigene Gerät
+    m.zeit[d] = { ...m.zeit[d] };
+    for (const [k, n] of Object.entries(g)) m.zeit[d][k] = k === `${device.id}+` ? n : Math.max(n, m.zeit[d][k] || 0);
   }
   m.days = { ...remote.days };
   for (const [d, n] of Object.entries(local.days || {})) m.days[d] = Math.max(n, m.days[d] || 0);
