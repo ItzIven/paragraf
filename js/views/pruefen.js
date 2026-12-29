@@ -17,6 +17,7 @@ export function render(view, [kind, arg]) {
     const pool = [...own, ...db.questions.filter((q) => q.fall && falls.has(q.fall) && !own.includes(q))];
     return run(view, { mode: 'training', pool: weighted(pool), title: `${arg} ${blockById(arg)?.titel || ''}` });
   }
+  if (kind === 'grundlagen') { const b = new Set(db.blocks.filter((x) => x.stufe === 1).map((x) => x.id)); return run(view, { mode: 'training', pool: weighted(questionsFor({ faecher: progress.settings.faecher }).filter((q) => b.has(q.block)), 10), title: 'Grundlagen fürs Hauptstudium' }); }
   cfg.faecher ||= [...progress.settings.faecher];
   const ARTEN = { alle: 'Alle', fall: 'Nur Fälle', rechnen: 'Nur Rechnen', norm: 'Normen finden', falsch: 'Zuletzt falsch', neu: 'Noch nie beantwortet', merken: 'Gemerkte' };
   const last = (q) => progress.answers[q.id]?.ok?.at(-1);

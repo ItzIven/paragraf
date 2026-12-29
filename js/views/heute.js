@@ -1,6 +1,6 @@
 import { progress, activeProfile, today, syncState } from '../store.js';
 import { db, fachName, loginHint, questionsFor } from '../content.js';
-import { isNew, isDue, neuLimit, newToday } from '../srs.js';
+import { isNew, isDue, neuLimit, newToday, istBasis } from '../srs.js';
 import * as P from '../plan.js';
 import { stunden } from './plan.js';
 import { esc, pct } from '../ui.js';
@@ -40,9 +40,14 @@ export function render(view) {
   // Heute dran: feste Reihenfolge, das erste Offene ist der Hauptknopf
   const pl = P.plan(), h = today(), ab = P.abschnitt(h, pl), fw = P.faelleWoche();
   const due = cards.filter((c) => isDue(c.id)).length, neu = Math.max(0, Math.min(neuLimit() - newToday(), cards.filter((c) => isNew(c.id)).length));
+  // Bis zum Hauptstudium zählt das Grundgerüst (Lernblöcke der Stufe 1)
+  const basis = cards.filter(istBasis), basisDa = basis.filter((c) => !isNew(c.id)).length, ids = new Set(db.blocks.filter((b) => b.stufe === 1).map((b) => b.id));
+  const fragen = ab === 'fit' ? questionsFor({ faecher }).filter((q) => ids.has(q.block)) : [], beginn = new Date().setHours(0, 0, 0, 0);
+  const geprueft = fragen.filter((q) => (progress.answers[q.id]?.t || 0) >= beginn).length, zielF = Math.min(10, fragen.length);
   const liste = [
     { n: due, titel: 'Karten wiederholen', info: `${due} fällig`, min: due * 0.5, href: '#/karten/wdh', da: cards.length },
-    { n: neu, titel: 'Neue Karten', info: `${neu} für heute, Prio A zuerst`, min: neu, href: '#/karten/neu', da: cards.length && ab !== 'vorbei' && (neu || newToday()) },
+    { n: neu, titel: 'Neue Karten', info: `${neu} für heute, ${ab === 'fit' && basisDa < basis.length ? 'Grundgerüst zuerst' : 'Prio A zuerst'}`, min: neu, href: '#/karten/neu', da: cards.length && ab !== 'vorbei' && (neu || newToday()) },
+    { n: Math.max(0, zielF - geprueft), titel: 'Grundlagen prüfen', info: `${Math.min(geprueft, zielF)} von ${zielF} Fragen beantwortet`, min: zielF - geprueft, href: '#/pruefen/grundlagen', da: zielF },
     { n: offen, titel: 'Vergessene Punkte', info: `${offen} aus deinen Fällen`, min: offen * 2, href: '#/faelle/wiederholen', da: Object.keys(progress.punkte).length },
     { n: Math.max(0, fw.ziel - fw.n), titel: ab === 'klausur' ? 'Fall oder Klausur schreiben' : 'Fall schreiben', info: `${fw.n} von ${fw.ziel} in dieser Woche`, min: fall?.minuten || 45, href: fall ? `#/faelle/${fall.id}` : '#/pruefen', da: fw.ziel, woche: true },
   ].filter((x) => x.da);
@@ -54,7 +59,8 @@ export function render(view) {
     <div class="head"><div><h1>${hello}, ${esc(p.name)}</h1><div class="sub">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${p.session ? ` · Sync ${syncState.status}` : ''}</div></div><div class="head-btns"><a class="btn btn--ghost" href="#/gesetze">Gesetze</a><a class="btn btn--ghost" href="#/suche">Suche</a></div></div>
     ${loginHint()}
     <section class="panel hero">
-      <div class="row"><h2>${ab === 'karten' ? 'Heute dran' : ab === 'klausur' ? 'Klausurphase' : 'Nach der Prüfung'}</h2><span class="spacer"></span><a class="pill pill--alt" href="#/plan">${ab === 'vorbei' ? 'Lernplan anpassen' : `noch ${P.tage(h, pl.pruefung)} Tage${pl.vorlaeufig ? ' (Termin prüfen)' : ''}`}</a></div>
+      <div class="row"><h2>${ab === 'fit' ? 'Fit fürs Hauptstudium' : ab === 'karten' ? 'Heute dran' : ab === 'klausur' ? 'Klausurphase' : 'Nach der Prüfung'}</h2><span class="spacer"></span><a class="pill pill--alt" href="#/plan">${ab === 'vorbei' ? 'Lernplan anpassen' : ab === 'fit' ? `noch ${P.tage(h, pl.hauptstudium)} Tage` : `noch ${P.tage(h, pl.pruefung)} Tage${pl.vorlaeufig ? ' (Termin prüfen)' : ''}`}</a></div>
+      ${ab === 'fit' && basis.length ? `<div><div class="row small"><span>Grundgerüst einmal gesehen</span><span class="spacer"></span><b>${basisDa}/${basis.length}</b></div><div class="bar"><i style="width:${pct(basisDa, basis.length)}%"></i></div></div>` : ''}
       <div class="todos">${reihe.map(zeile).join('') || '<p class="muted">Lade zuerst Inhalte, dann entsteht hier dein Tagesplan.</p>'}</div>
       ${dran ? `<a class="btn btn--primary btn--block" href="${dran.href}">${dran.titel}</a>` : reihe.length ? '<p><b>Alles geschafft.</b> Wenn du noch Lust hast, nimm dir weitere Karten vor.</p><a class="btn btn--block" href="#/karten/mehr">10 weitere Karten</a>' : ''}
     </section>

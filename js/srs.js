@@ -2,7 +2,7 @@
 // 1 = Nochmal, 2 = Schwer, 3 = Gut, 4 = Leicht
 import { progress, commit, today } from './store.js';
 import { db } from './content.js';
-import { plan, neueAm } from './plan.js';
+import { plan, tagesmenge } from './plan.js';
 
 const DAY = 86400000;
 
@@ -48,14 +48,17 @@ export function buildQueue(cards, { newLimit = neuLimit(), onlyDue = false } = {
 // Tagesmenge neuer Karten über alle gewählten Fächer: aus dem Lernplan oder fest eingestellt
 export function neuLimit() {
   const p = plan(); if (!p.auto) return progress.settings.newPerDay;
-  return neueAm(db.cards.filter((c) => progress.settings.faecher.includes(c.fach) && isNew(c.id)).length, newToday(), today(), p);
+  const k = db.cards.filter((c) => progress.settings.faecher.includes(c.fach)), g = k.filter(istBasis), neu = (l) => l.filter((c) => isNew(c.id)).length;
+  return tagesmenge({ offen: neu(k), schon: newToday(), basis: neu(g), basisSchon: newToday(g) }, today(), p);
 }
-// Prio A zuerst, dann gemischte Prioritäten mit A, dann der Rest
-const rang = (c) => { const p = db.blocks.find((b) => b.id === c.block)?.prio || 'C'; return p === 'A' ? 0 : p[0] === 'A' ? 1 : 2; };
+const block = (c) => db.blocks.find((b) => b.id === c.block);
+export const istBasis = (c) => block(c)?.stufe === 1; // Grundgerüst: muss zu Beginn des Hauptstudiums sitzen
+// Reihenfolge: Grundgerüst, dann Prio A (Stufe 2 vor 3), dann gemischte Prioritäten mit A, dann der Rest
+const rang = (c) => { const b = block(c); if (!b) return 6; if (b.stufe === 1) return 0; return (b.prio === 'A' ? 1 : b.prio[0] === 'A' ? 3 : 5) + (b.stufe === 3 ? 1 : 0); };
 
 // Neue Karten je Prioritätsstufe reihum aus allen Fächern, je Fach nach Lernblock; sonst käme wochenlang nur ein Fach dran
 function mix(cards) {
-  const st = [[], [], []]; cards.forEach((c) => st[rang(c)].push(c));
+  const st = [...Array(7)].map(() => []); cards.forEach((c) => st[rang(c)].push(c));
   return st.flatMap(reihum);
 }
 function reihum(cards) {
@@ -67,9 +70,9 @@ function reihum(cards) {
   return out;
 }
 
-export function newToday() {
+export function newToday(karten) {
   let s = startOfDay(Date.now()); if (s > Date.now()) s -= DAY; // vor 4 Uhr zählt noch der Vortag
-  return Object.values(progress.cards).filter((c) => (c.first || 0) >= s).length;
+  return (karten ? karten.map((c) => progress.cards[c.id]) : Object.values(progress.cards)).filter((c) => (c?.first || 0) >= s).length;
 }
 
 export const label = (grade, cardId) => {

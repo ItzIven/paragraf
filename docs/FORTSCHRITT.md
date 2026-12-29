@@ -1,19 +1,22 @@
 # Fortschritt „Paragraf“
 
 ## Etappen bis zur Laufbahnprüfung (August 2027)
+**Erstes Ziel: fit fürs Hauptstudium (Beginn Februar 2027).** Bis dahin zählt das Grundgerüst, also alle Lernblöcke der Stufe 1. Die Laufbahnprüfung ist das zweite Ziel. Neuer Stoff aus dem Hauptstudium kommt laufend dazu und wird automatisch neu verteilt.
+
 Pro Sitzung genau eine Etappe: die erste, die nicht erledigt ist.
 
 | Nr. | Etappe | Stand |
 |---:|---|---|
 | 1 | Falltrainer für Klausurtechnik (lesen, Lücken, selbst schreiben, Punkteliste, Wiederholung) mit 2 AO-Fällen; neues Design | erledigt 29.12.2026 (v0.6.0) |
-| 2 | Lernplan bis zur Prüfung: Termin, Praxis 5 Std. und Theorie 10 Std. je Woche eintragbar; „Heute“ mit fälligen Karten, neuen Karten und Fällen, Prio A zuerst; alle Karten bis Ende Mai, Juni und Juli Klausuren; Wochenziel statt Tagesserie | erledigt 29.12.2026 (v0.7.0); echten Prüfungstermin und Theoriezeiten in der App eintragen |
+| 2 | Lernplan bis zur Prüfung: Termin, Praxis 5 Std. und Theorie 10 Std. je Woche eintragbar; „Heute“ mit fälligen Karten, neuen Karten und Fällen, Prio A zuerst; alle Karten bis Ende Mai, Juni und Juli Klausuren; Wochenziel statt Tagesserie | erledigt 29.12.2026 (v0.7.0, v0.8.0 mit Zwischenziel Hauptstudium); echte Termine in der App eintragen |
 | 3 | Gemischte Runden: verwechselbare Normen und Themen gegeneinander | offen |
-| 4 | FT-Einträge prüfen, je Sitzung ein Fach und höchstens 100: AO 0/329, USt 0/248, ESt 0/485, BilR 0/426, BdG 0/372 | offen |
+| 4 | FT-Einträge prüfen, je Sitzung ein Fach und höchstens 100, zuerst Lernblöcke der Stufe 1 (vor Februar gebraucht): AO 0/329, USt 0/248, ESt 0/485, BilR 0/426, BdG 0/372 | offen |
+| laufend | Stoff aus dem Hauptstudium ab Februar als Karten, Fragen und Fälle aufnehmen (geschützt, nur über das private Repository) | ab 02/2027 |
 | 5 | Test auf iPhone und iPad, Checkliste für den Rest | offen |
 
 ## Stand je Bereich
 
-Stand: 29.12.2026, Version 0.7.0. Gesamt: **92 %** (gewichtet).
+Stand: 29.12.2026, Version 0.8.0. Gesamt: **92 %** (gewichtet).
 
 | Bereich | Gewicht | Stand | Offen |
 |---|---:|---:|---|

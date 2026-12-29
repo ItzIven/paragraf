@@ -27,6 +27,14 @@ with sync_playwright() as pw:
     # Liste abarbeiten
     for _ in range(12):
         x=p.locator('.hero .btn--primary'); href=x.get_attribute('href') if x.count() else ''
+        if href=='#/pruefen/grundlagen':
+            go(href); n=0
+            while p.locator('.opt, #calc').count() and n<40:
+                n+=1
+                if p.locator('.opt').count(): p.locator('.opt').first.click()
+                else: p.fill('#calc','1')
+                p.click('#next'); p.click('#next')
+            print('Grundlagenrunde',n,'Fragen'); go('#/heute'); continue
         if not href.startswith('#/karten/'): break
         go(href)
         while p.locator('#show').count(): p.click('#show'); p.click('[data-g="3"]')
@@ -34,8 +42,8 @@ with sync_playwright() as pw:
     print(re.sub(r'\n+',' | ',p.inner_text('.hero'))); shot('heute2')
     go('#/karten/neu'); print('Limit hält:',p.inner_text('.empty b')); p.click('text=10 weitere Karten'); p.wait_for_timeout(200); print('mehr:',p.inner_text('.session-top .small'))
     # Plan eingeben
-    go('#/plan'); shot('plan1'); p.fill('#von','2027-02-01'); p.fill('#bis','2027-01-01'); p.click('#ph .btn--block'); print(p.inner_text('#toast')); p.fill('#bis','2027-03-31'); p.click('#ph .btn--block'); assert p.locator('.phase').count()==1
-    p.fill('#von','2027-03-01'); p.fill('#bis','2027-04-30'); p.click('#ph .btn--block'); print(p.inner_text('#toast')); assert p.locator('.phase').count()==1
+    go('#/plan'); shot('plan1'); p.fill('#von','2027-04-10'); p.fill('#bis','2027-04-01'); p.click('#ph .btn--block'); print(p.inner_text('#toast')); p.fill('#bis','2027-04-20'); p.click('#ph .btn--block'); assert p.locator('.phase').count()==1
+    p.fill('#von','2027-04-15'); p.fill('#bis','2027-04-30'); p.click('#ph .btn--block'); print(p.inner_text('#toast')); assert p.locator('.phase').count()==1
     p.fill('#von',''); p.click('#ph .btn--block'); print(p.inner_text('#toast'))
     p.fill('#kb','2027-09-01'); p.click('#f .btn--primary'); print(p.inner_text('#toast')); p.fill('#kb','2027-05-31'); p.fill('#pr','2027-08-24'); p.fill('#hp','abc') if 0 else p.fill('#hp',''); p.click('#f .btn--primary'); print(p.inner_text('#toast'),p.inner_text('.sub'),'| Hinweis weg:',p.locator('.notice').count()==0,'| Praxis:',p.input_value('#hp'))
     p.uncheck('#au'); p.fill('#np','2'); p.click('#f .btn--primary'); print(p.inner_text('section.panel p >> nth=0')); p.check('#au'); p.click('#f .btn--primary')
@@ -48,7 +56,7 @@ with sync_playwright() as pw:
     d=json.loads(p.evaluate("localStorage.getItem('paragraf.p.p1')")); print('Altdaten:',d['answers']['q1']['ok'],d['days']['2026-12-01'],d['blocks']['AO-01']['status'],d['cards']['ao-c-011']['reps'],d['settings']['dailyGoal'])
     stand=json.dumps(d)
     # andere Zeitpunkte
-    for t,n in (('2027-06-15T10:00:00','klausur'),('2027-09-10T10:00:00','vorbei')):
+    for t,n in (('2027-02-10T10:00:00','studium'),('2027-06-15T10:00:00','klausur'),('2027-09-10T10:00:00','vorbei')):
         k,q=ctx(b,390,844,uhr=t); watch(q); q.evaluate("s=>localStorage.setItem('paragraf.p.p1',s)",stand); go('#/heute',q); print(n,re.sub(r'\n+',' | ',q.inner_text('.hero'))[:260]); shot(n,q); go('#/plan',q); print(q.inner_text('.sub'),'|',q.inner_text('section.panel p >> nth=0')); k.close()
     k,q=ctx(b,820,1180,'light'); watch(q); q.evaluate("s=>localStorage.setItem('paragraf.p.p1',s)",stand); go('#/heute',q); shot('ipad',q); go('#/plan',q); shot('planipad',q); go('#/einstellungen',q)
     p.wait_for_timeout(500); c.set_offline(True); go('#/plan'); print('offline',p.inner_text('h1'))

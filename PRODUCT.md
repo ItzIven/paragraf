@@ -2,6 +2,8 @@
 
 **Zweck:** Lern-App für die Laufbahnprüfung zum Diplom-Finanzwirt (AO, ESt, USt, BdG, BilR). Wer sie öffnet, soll sofort lernen können, ohne etwas zu planen.
 
+**Reihenfolge der Ziele:** 1. fit fürs Hauptstudium (ab Februar 2027, Grundgerüst = Lernblöcke der Stufe 1), 2. Laufbahnprüfung.
+
 **Wichtigstes Problem:** Klausurtechnik. Es fehlen Punkte, weil nicht alles Gefragte aufgeschrieben und nicht sauber negativ abgegrenzt wird. Neue Funktionen müssen vor allem dabei helfen.
 
 ## Regeln

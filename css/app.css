@@ -429,3 +429,6 @@ textarea.blatt { min-height: 52vh; font-size: 1.05rem; line-height: 1.7; padding
 .phase { flex-wrap: wrap; }
 [hidden] { display: none !important; }
 .due-card { align-content: space-between; }
+.kn--start { --f: var(--ok); }
+.fach-row span:last-child { white-space: nowrap; }
+.hero .row.small + .bar { margin-top: 6px; }

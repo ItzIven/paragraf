@@ -93,3 +93,7 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 - Neue Karten je Tag: `neuLimit()` in `js/srs.js`, Prio A zuerst.
 - Tests: zusätzlich `node tools/test/plan.mjs`, `python3 tools/test/lernplan.py`.
 - Supabase Free: höchstens zwei aktive Projekte. Ist `paragraf` pausiert, gibt es weder Sync noch Upload.
+
+## Stand (29.12.2026, v0.8.0)
+- Zwischenziel Hauptstudium: `plan.hauptstudium` (Standard 2027-02-01). Bis dahin Abschnitt `fit`: Grundgerüst (Stufe 1) zuerst, täglich 10 Grundlagenfragen (`#/pruefen/grundlagen`). `tagesmenge()` in `js/plan.js`, Obergrenze `hoechstens()`.
+- Ohne Eintrag gilt vor dem Hauptstudium Praxis, danach Theorie.
