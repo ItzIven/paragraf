@@ -8,7 +8,7 @@ import * as sb from './supabase.js';
 
 export const db = { blocks: [], cards: [], questions: [], schemas: [], packs: {} };
 // Alle geladenen Inhalte. db enthält davon nur die im Profil gewählte Quelle (Einstellungen → Inhalte).
-export const raw = { cards: [], questions: [], schemas: [] };
+export const raw = { cards: [], questions: [], schemas: [], faelle: [] };
 const KINDS = Object.keys(raw);
 const CACHE = 'paragraf.content';       // Online-Inhalte (für offline)
 const LOCAL = 'paragraf.content.local'; // per Datei importierte Inhalte (ohne Supabase)

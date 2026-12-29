@@ -2,6 +2,8 @@ import { progress, activeProfile, today, syncState } from '../store.js';
 import { db, fachName, loginHint, questionsFor } from '../content.js';
 import { buildQueue, isNew } from '../srs.js';
 import { esc, pct } from '../ui.js';
+import { alleFaelle, offenePunkte, stand as fallStand } from '../faelle.js';
+import { pfad } from './faelle.js';
 import { CONFIG } from '../config.js';
 
 export function render(view) {
@@ -36,14 +38,23 @@ export function render(view) {
   const hour = new Date().getHours();
   const hello = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
 
+  // Falltrainer: der Fall, der als Nächstes dran ist
+  const offen = offenePunkte().length, faelle = alleFaelle();
+  const fall = faelle.find((f) => !fallStand(f.id).versuche?.length) || [...faelle].sort((a, b) => fallStand(a.id).versuche.at(-1).t - fallStand(b.id).versuche.at(-1).t)[0];
+  const letzter = fall && fallStand(fall.id).versuche?.at(-1);
+  const hero = fall ? `<section class="panel hero"><div class="row"><h2>Klausurtechnik</h2><span class="spacer"></span>${offen ? `<span class="pill pill--alt">${offen} ${offen === 1 ? 'vergessener Punkt' : 'vergessene Punkte'}</span>` : ''}</div>
+      <h3>${esc(fall.titel)}</h3>${pfad(fall, letzter && new Set(letzter.ok))}
+      <div class="btn-row"><a class="btn btn--primary" href="#/faelle/${fall.id}">Fall öffnen</a>${offen ? '<a class="btn" href="#/faelle/wiederholen">Wiederholen</a>' : '<a class="btn" href="#/faelle">Alle Fälle</a>'}</div></section>` : '';
+  const ziel = Math.min(100, pct(doneToday, goal));
+
   view.innerHTML = `
     <div class="head"><div><h1>${hello}, ${esc(p.name)}</h1><div class="sub">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${p.session ? ` · Sync ${syncState.status}` : ''}</div></div><div class="head-btns"><a class="btn btn--ghost" href="#/gesetze">Gesetze</a><a class="btn btn--ghost" href="#/suche">Suche</a></div></div>
     ${loginHint()}
+    ${hero}
     <div class="today">
       <section class="panel due-card">
         <h2 style="margin:0">Heute fällig</h2>
-        <div class="count">${queue.length}<small>Karten</small></div>
-        <div><div class="row small muted"><span>Tagesziel</span><span class="spacer"></span><span>${doneToday} / ${goal}</span></div><div class="bar"><i style="width:${Math.min(100, pct(doneToday, goal))}%"></i></div></div>
+        <div class="ringzeile"><div class="ring" style="--p:${ziel}" role="img" aria-label="Tagesziel ${ziel} Prozent"><b>${doneToday}</b><span>von ${goal}</span></div><div class="count">${queue.length}<small>Karten</small></div></div>
         <div class="row small muted"><span>${streak ? `${streak} ${streak === 1 ? 'Tag' : 'Tage'} in Folge gelernt` : 'Noch keine Lernserie, heute geht es los'}</span></div>
         <div class="streak" aria-hidden="true">${days.map((on) => `<i class="${on ? 'on' : ''}"></i>`).join('')}</div>
         <a class="btn btn--primary" href="#/karten/faellig">${queue.length ? 'Karten lernen' : 'Neue Karten ansehen'}</a>

@@ -82,3 +82,8 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 - Gesetzesleser: `js/normen.js` (Zitate erkennen), `js/gesetz.js` (Leser, eigener Cache `paragraf-gesetze`), `views/gesetze.js`. 19 Gesetze in `content/gesetze/` (gemeinfrei, § 5 UrhG).
 - Vor der Antwort nie Normen verlinken: nur der neutrale Knopf „§ Gesetz“. Im Klausurmodus ohne Volltextsuche.
 - Gesetze aktualisieren: `tools/gesetze/umwandeln.js` und `ablegen.py`. Neue Inhalte immer mit `node tools/pruefe-normen.mjs <dateien>` gegen das Gesetz prüfen.
+
+## Stand (29.12.2026, v0.6.0)
+- Regeln stehen in `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`. Etappenplan in `docs/FORTSCHRITT.md`.
+- Falltrainer: `js/faelle.js` (Logik ohne DOM), `js/views/faelle.js`, Fälle in `content/faelle/`. Lernstand: `progress.faelle`, `progress.punkte`.
+- Tests: `node tools/test/faelle.mjs`, `python3 tools/test/ablauf.py` (Playwright, Server auf Port 8765).

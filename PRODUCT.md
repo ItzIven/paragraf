@@ -1,0 +1,14 @@
+# Produkt
+
+**Zweck:** Lern-App für die Laufbahnprüfung zum Diplom-Finanzwirt (AO, ESt, USt, BdG, BilR). Wer sie öffnet, soll sofort lernen können, ohne etwas zu planen.
+
+**Wichtigstes Problem:** Klausurtechnik. Es fehlen Punkte, weil nicht alles Gefragte aufgeschrieben und nicht sauber negativ abgegrenzt wird. Neue Funktionen müssen vor allem dabei helfen.
+
+## Regeln
+- Schreiben vor Ankreuzen: Der Falltrainer verlangt eigenen Text. Abgehakt wird nur, was im Text steht.
+- Eine Abgrenzung hat immer drei Teile: Norm scheidet aus, fehlendes Merkmal, Tatsache aus dem Sachverhalt.
+- Vergessene Punkte kommen wieder: 1, 3, 7, 14, 30, 60 Tage. Ein Fehler setzt auf Anfang.
+- Vor der Antwort nie Normen verraten. Das Gesetz ist wie in der Klausur jederzeit offen.
+- Automatische Hinweise („Paragraf steht in deinem Text“) bewerten nie. Die Entscheidung trifft der Lernende.
+- Fachlich nichts raten: vollständige Normangabe, Gesetz, Verwaltung und Rechtsprechung getrennt, Unsicheres vorher klären.
+- Offline voll nutzbar, auf iPhone und iPad gleich gut.

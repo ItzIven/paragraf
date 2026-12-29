@@ -87,3 +87,9 @@ Einträge mit `"von": "FT"` stammen mit Zustimmung des Autors aus dem Finanzwirt
 - Frage: `quelle` (Fundstelle)
 - Schema: `hinweise` (Liste); ein Schritt braucht `titel`, `norm` oder `detail`
 - Tabellen in Texten: Zeilen `| a | b |`, zweite Zeile `|---|---|`
+
+## Fälle für den Falltrainer (`content/faelle/*.json` oder Schlüssel `faelle` in einem Inhaltspaket)
+`{ id, fach, titel, kurz, bloecke, minuten, sachverhalt, aufgaben: [{ id, text }], punkte, loesung, hinweise }`
+- `punkte`: `{ id, aufgabe, art: 'geprueft'|'abgegrenzt'|'ergebnis', frage, text, norm, muster? }`. `muster` (`norm`, `merkmal`, `tatsache`) ist bei `abgegrenzt` Pflicht. IDs nach der Veröffentlichung nie ändern, daran hängt der Lernstand.
+- `loesung`: Überschrift `{ h }` oder Absatz `{ p: punktId, t }`. Jeder Punkt genau ein Absatz mit mindestens einer Lücke `{{Lösung|auch richtig}}`.
+- Prüfen: `node tools/pruefe-normen.mjs content/faelle/ao.json` und `node tools/test/faelle.mjs`.

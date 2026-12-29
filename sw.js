@@ -1,11 +1,11 @@
 // Service Worker: App-Hülle offline verfügbar machen.
 // Bei jeder Veröffentlichung VERSION erhöhen, damit Geräte das Update laden.
-const VERSION = 'paragraf-0.5.0';
+const VERSION = 'paragraf-0.6.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/config.js', 'js/store.js', 'js/srs.js', 'js/content.js', 'js/ui.js', 'js/supabase.js', 'js/idb.js', 'js/stats.js', 'js/marken.js', 'js/normen.js', 'js/gesetz.js', 'content/gesetze/index.json',
+  'js/app.js', 'js/config.js', 'js/store.js', 'js/srs.js', 'js/content.js', 'js/ui.js', 'js/supabase.js', 'js/idb.js', 'js/stats.js', 'js/marken.js', 'js/normen.js', 'js/gesetz.js', 'js/faelle.js', 'content/faelle/ao.json', 'assets/schrift/saira.woff2', 'content/gesetze/index.json',
   'js/views/heute.js', 'js/views/bloecke.js', 'js/views/karten.js', 'js/views/schemata.js',
-  'js/views/pruefen.js', 'js/views/einstellungen.js', 'js/views/profiles.js', 'js/views/suche.js', 'js/views/marken.js', 'js/views/gesetze.js',
+  'js/views/pruefen.js', 'js/views/einstellungen.js', 'js/views/profiles.js', 'js/views/suche.js', 'js/views/marken.js', 'js/views/gesetze.js', 'js/views/faelle.js',
   'content/blocks.json', 'content/demo/ao.json',
   'assets/icon.svg', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png',
 ];

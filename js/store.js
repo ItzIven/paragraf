@@ -21,6 +21,8 @@ export function emptyProgress() {
     answers: {},        // questionId -> { ok: [bool…letzte 5], t }
     days: {},           // 'YYYY-MM-DD' -> Anzahl Wiederholungen
     flags: {},          // id -> { art: 'merken'|'fehler'|null, note, t }
+    faelle: {},         // fallId -> { gelesen, luecken: { r, n, t }, versuche: [{ t, ok: [punktId], n, sek }], t }
+    punkte: {},         // 'fallId:punktId' -> { reps, miss, due, t } (vergessene Punkte)
     exams: [],          // { t, mode, faecher, n, right, perBlock }
     settings: { dailyGoal: 30, newPerDay: 15, quelle: 'alle', faecher: ['AO', 'ESt', 'USt', 'BdG', 'BilR'] },
     t: 0,
@@ -48,7 +50,7 @@ export function commit() {
   progress.t = Date.now();
   const p = activeProfile();
   if (!p) return;
-  write(pKey(p.id), progress);
+  try { write(pKey(p.id), progress); } catch { syncState.error = 'Speicher auf diesem Gerät ist voll'; } // Sync läuft trotzdem
   emit();
   clearTimeout(pushTimer);
   pushTimer = setTimeout(sync, 2500);
@@ -76,6 +78,7 @@ export async function checkPin(profile, pin) { return (await hashPin(pin, profil
 export function removeProfile(id) {
   device.profiles = device.profiles.filter((p) => p.id !== id);
   localStorage.removeItem(pKey(id));
+  Object.keys(localStorage).filter((k) => k.startsWith(`paragraf.entwurf.${id}.`)).forEach((k) => localStorage.removeItem(k));
   if (device.active === id) device.active = null;
   saveDevice();
 }
@@ -97,11 +100,20 @@ function mergeMap(a = {}, b = {}) {
   return out;
 }
 function merge(local, remote) {
-  const m = emptyProgress();
+  // Unbekannte Felder behalten: ein Gerät mit älterer App-Version darf neuere Daten nicht löschen
+  const m = { ...remote, ...local, ...emptyProgress() };
   m.cards = mergeMap(local.cards, remote.cards);
   m.blocks = mergeMap(local.blocks, remote.blocks);
   m.answers = mergeMap(local.answers, remote.answers);
   m.flags = mergeMap(local.flags, remote.flags);
+  m.punkte = mergeMap(local.punkte, remote.punkte);
+  m.faelle = mergeMap(local.faelle, remote.faelle);
+  for (const id of Object.keys(m.faelle)) { // Versuche beider Geräte zusammenführen
+    const a = local.faelle?.[id] || {}, b = remote.faelle?.[id] || {}, da = new Set();
+    const versuche = [...(a.versuche || []), ...(b.versuche || [])].filter((v) => !da.has(v.t) && da.add(v.t)).sort((x, y) => x.t - y.t).slice(-20);
+    const luecken = (a.luecken?.t || 0) > (b.luecken?.t || 0) ? a.luecken : b.luecken || a.luecken;
+    m.faelle[id] = { ...m.faelle[id], gelesen: a.gelesen || b.gelesen, luecken, versuche };
+  }
   m.days = { ...remote.days };
   for (const [d, n] of Object.entries(local.days || {})) m.days[d] = Math.max(n, m.days[d] || 0);
   const seen = new Set();

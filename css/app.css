@@ -1,13 +1,12 @@
-/* Paragraf – Lern-App Diplom-Finanzwirt
-   Gestaltungsidee: Gesetzeskommentar bei Nacht. Normen stehen wie Randnummern
-   in einer eigenen Randspalte; Überschriften in einer Buchschrift, Bedienung in
-   der Systemschrift. Akzent: Petrol (Aktendeckel), Amber nur für Fristen/Fälliges. */
+/* Paragraf – Lern-App Diplom-Finanzwirt. Gestaltungsregeln: DESIGN.md
+   Leitidee: der Prüfungspfad. Kreis = geprüft, Raute = negativ abgegrenzt, Quadrat = Ergebnis. */
+@font-face { font-family: "Saira"; src: url("../assets/schrift/saira.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   --scale: 1;
-  --serif: "Iowan Old Style", "Charter", "Bitstream Charter", "Georgia", serif;
+  --serif: "Saira", system-ui, -apple-system, "Segoe UI", sans-serif; /* Überschriften, Normen, Zahlen */
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --r-s: 6px; --r-m: 12px; --r-l: 18px;
+  --r-s: 8px; --r-m: 14px; --r-l: 22px;
   --nav-h: 64px;
   --rail-w: 92px;
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -15,17 +14,19 @@
   font-size: calc(16px * var(--scale));
 }
 [data-theme="dark"] {
-  --bg: #151b24; --surface: #1d2531; --surface-2: #26303e; --line: #344155;
-  --text: #e7e3da; --muted: #9aa5b4; --accent: #82bccd; --accent-ink: #0f2a33;
-  --due: #e2b450; --ok: #7cc597; --bad: #e6836f; --mid: #d9b85c;
-  --shadow: 0 1px 0 rgba(255,255,255,.03) inset;
+  --bg: #0c1130; --surface: #141a42; --surface-2: #1e2657; --line: #35407f;
+  --text: #eef0ff; --muted: #a9b1dc; --accent: #6fe3f2; --accent-ink: #05242c;
+  --alt: #b79bff; --due: #ffc65c; --ok: #72dfa6; --bad: #ff917f; --mid: #f2c869;
+  --glow: rgba(111,227,242,.16); --glow-2: rgba(183,155,255,.14);
+  --shadow: 0 10px 30px rgba(3,6,28,.35);
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --bg: #eef1f5; --surface: #ffffff; --surface-2: #e5eaf0; --line: #cbd4df;
-  --text: #19222e; --muted: #5a6778; --accent: #2b6d84; --accent-ink: #ffffff;
-  --due: #a8700a; --ok: #2f8a55; --bad: #b9442f; --mid: #a07a10;
-  --shadow: 0 1px 2px rgba(25,34,46,.06);
+  --bg: #eceffb; --surface: #ffffff; --surface-2: #e2e7f9; --line: #bcc6ea;
+  --text: #131a42; --muted: #525c8c; --accent: #096b81; --accent-ink: #ffffff;
+  --alt: #6a43c8; --due: #8f5d00; --ok: #1f7a4a; --bad: #b23c28; --mid: #8a6500;
+  --glow: rgba(9,107,129,.10); --glow-2: rgba(106,67,200,.09);
+  --shadow: 0 8px 24px rgba(30,42,110,.08);
   color-scheme: light;
 }
 
@@ -43,6 +44,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- Grundlayout: Handy = Leiste unten, iPad/Laptop = Schiene links ---------- */
 .app { min-height: 100%; }
+.app::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60rem 30rem at 85% -8rem, var(--glow), transparent 70%), radial-gradient(46rem 30rem at -10% 40%, var(--glow-2), transparent 70%); }
 .view {
   max-width: 820px; margin: 0 auto;
   padding: calc(20px + var(--safe-t)) 18px calc(var(--nav-h) + 28px + var(--safe-b));
@@ -348,3 +351,69 @@ textarea.input { padding: 10px 12px; min-height: 120px; resize: vertical; }
 .gesetz-seite .ges-head { padding: 0 0 12px; border: 0; } .gesetz-seite .ges-body { overflow: visible; padding: 0; } .gesetz-seite .ges-fuss { position: sticky; bottom: calc(var(--nav-h) + var(--safe-b)); padding: 10px 0; background: var(--bg); }
 @media (min-width: 760px) { .gesetz { left: auto; top: 0; width: min(480px, 60vw); border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding-top: var(--safe-t); } .gesetz-seite .ges-fuss { bottom: 0; } }
 @media (min-width: 1000px) { body.gesetz-offen .view { margin-left: var(--rail-w); max-width: calc(100vw - var(--rail-w) - 480px); } }
+
+/* ---------- Design v0.6 ---------- */
+body { isolation: isolate; }
+h1 { font-size: 2rem; letter-spacing: -.015em; }
+h1, h2, h3 { text-wrap: balance; }
+.btn { transition: transform .12s ease-out, background-color .15s; } .btn:active { transform: scale(.97); }
+.btn--primary { box-shadow: 0 6px 22px var(--glow); }
+.nav a { position: relative; }
+.nav a[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); box-shadow: 0 2px 14px var(--accent); }
+@media (min-width: 760px) { .nav a[aria-current="page"]::before { top: 22%; bottom: 22%; left: 0; right: auto; width: 3px; height: auto; border-radius: 0 3px 3px 0; box-shadow: 2px 0 14px var(--accent); } .nav { overflow-y: auto; } }
+@media (min-width: 760px) and (max-height: 860px) { .nav { gap: 0; } .nav a { padding: 6px 0; } .nav__brand { margin-bottom: 8px; } }
+.bar { height: 8px; border-radius: 4px; }
+body.fokus .nav { display: none; } body.fokus .view { padding-bottom: calc(28px + var(--safe-b)); }
+@media (min-width: 760px) { body.fokus .nav { display: flex; } }
+
+/* Knoten und Prüfungspfad */
+.kn { --f: var(--accent); flex: none; display: inline-block; width: 14px; height: 14px; border: 2px solid var(--f); border-radius: 50%; background: var(--surface); }
+.kn--abgegrenzt { --f: var(--alt); border-radius: 2px; transform: rotate(45deg) scale(.86); }
+.kn--ergebnis { --f: var(--due); border-radius: 3px; }
+.kn.an { background: var(--f); }
+.pfad { display: grid; gap: 10px; }
+.pfad-a { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pfad-a > span { font-family: var(--serif); font-weight: 600; color: var(--muted); width: 1.1rem; }
+.pfad .kn.an { box-shadow: 0 0 12px color-mix(in srgb, var(--f) 60%, transparent); }
+.pfad-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; } .pfad-leg span, .tq > span { display: inline-flex; align-items: center; gap: 8px; }
+.hero { margin-bottom: 14px; display: grid; gap: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--alt) 16%, var(--surface)), var(--surface) 55%); }
+.hero h2 { margin: 0; font-size: 1rem; color: var(--muted); font-weight: 500; } .hero h3 { font-size: 1.5rem; }
+.pill--alt { background: color-mix(in srgb, var(--alt) 20%, transparent); color: var(--alt); text-decoration: none; padding: 4px 10px; }
+.ringzeile { display: flex; align-items: center; gap: 20px; }
+.ring { --d: 104px; width: var(--d); height: var(--d); border-radius: 50%; display: grid; place-content: center; text-align: center; background: radial-gradient(closest-side, var(--surface) 82%, transparent 83%), conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-2) 0); }
+.ring b { font-family: var(--serif); font-size: 1.7rem; line-height: 1; } .ring span { font-size: .75rem; color: var(--muted); }
+
+/* ---------- Falltrainer ---------- */
+.fall-liste { display: grid; gap: 14px; } @media (min-width: 900px) { .fall-liste { grid-template-columns: 1fr 1fr; } }
+.fall-karte { display: grid; gap: 8px; align-content: start; color: inherit; text-decoration: none; } .fall-karte h3 { font-size: 1.25rem; } .fall-karte p { margin: 0 0 6px; }
+.vergessen, .fall-link { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.vergessen { border-color: var(--alt); } .fall-link { color: inherit; text-decoration: none; margin-bottom: 14px; }
+.tq { display: grid; grid-template-columns: 11rem 1fr 3rem; gap: 10px; align-items: center; font-size: .92rem; } .tq > b { text-align: right; font-variant-numeric: tabular-nums; }
+.tq--abgegrenzt .bar > i { background: var(--alt); } .tq--ergebnis .bar > i { background: var(--due); }
+@media (max-width: 420px) { .tq { grid-template-columns: 9.6rem 1fr 2.6rem; } }
+.stufen { display: grid; gap: 10px; margin-bottom: 14px; }
+.stufe { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+.stufe .nr { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-weight: 600; border: 2px solid var(--line); } .stufe.fertig .nr { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.ft-titel { font-family: var(--serif); font-size: 1.1rem; min-width: 0; }
+.sv { margin-bottom: 14px; } .sv summary { cursor: pointer; } .sv-text { margin-top: 10px; line-height: 1.6; } .stufen + .panel { margin-bottom: 14px; }
+.aufgaben { padding-left: 1.4rem; font-weight: 600; } .aufgaben li + li { margin-top: 6px; }
+.art { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--muted); } .art .kn { background: var(--f); width: 12px; height: 12px; }
+.loesung { line-height: 1.7; margin-bottom: 18px; } .loesung h3 { margin: 18px 0 8px; }
+.lz { position: relative; padding: 4px 0 12px 18px; border-left: 2px solid var(--line); } .lz p { margin: 2px 0 0; }
+.lz--abgegrenzt { border-left-color: var(--alt); } .lz--geprueft { border-left-color: var(--accent); } .lz--ergebnis { border-left-color: var(--due); }
+.lk { max-width: 100%; min-height: 36px; padding: 2px 8px; margin: 2px; border-radius: var(--r-s); border: 1px solid var(--accent); background: var(--surface-2); font: inherit; font-size: 1rem; }
+.lk.ok { border-color: var(--ok); color: var(--ok); } .lk.bad { border-color: var(--bad); color: var(--bad); text-decoration: line-through; } .lk-soll { color: var(--ok); margin: 0 4px; }
+.schalter { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; } .schalter input, .punkt input { width: 24px; height: 24px; accent-color: var(--accent); flex: none; }
+.notiz { margin-top: 14px; } .notiz textarea { min-height: 110px; } #erg { margin-bottom: 14px; }
+.werkzeug { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; } .werkzeug .chip { gap: 8px; min-height: 42px; color: var(--text); }
+textarea.blatt { min-height: 52vh; font-size: 1.05rem; line-height: 1.7; padding: 16px; border-radius: var(--r-m); margin-bottom: 14px; }
+.timer.um { color: var(--bad); }
+.notiz-zeig { display: grid; gap: 14px; margin-top: 8px; } @media (min-width: 600px) { .notiz-zeig { grid-template-columns: 1fr 1fr; } } .notiz-zeig p { margin: .2rem 0; } .notiz-zeig > div { min-width: 0; overflow-wrap: anywhere; }
+.eigener { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin-top: 10px; max-height: 50vh; overflow: auto; }
+.pfad-kleb { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: calc(10px + var(--safe-t)) 14px 10px; margin-bottom: 14px; border-radius: 0 0 var(--r-m) var(--r-m); background: var(--surface-2); } .pfad-kleb .pfad { gap: 6px; } .pfad-kleb .kn { width: 10px; height: 10px; } .pfad-kleb .pfad-a { gap: 5px 7px; } .pfad-kleb b { font-family: var(--serif); font-size: 1.3rem; }
+.pl-kopf { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; }
+.punkt { padding: 12px 14px; margin-bottom: 8px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--surface); } .punkt label { display: flex; gap: 12px; cursor: pointer; } .punkt > .small.muted { margin: 6px 0 4px 36px; } .punkt details { margin-left: 36px; } .punkt summary { cursor: pointer; min-height: 32px; } .punkt:has(input:checked) { border-color: var(--ok); } .punkt > p { margin: 4px 0 0; }
+.result-big small { font-size: 1.1rem; color: var(--muted); }
+.muster { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; } .muster dt { color: var(--muted); font-size: .85rem; padding-top: 2px; } .muster dd { margin: 0; }
+.grade--2 { grid-template-columns: 1fr 1fr; } .grade .bad { color: var(--bad); } .grade .gut { color: var(--ok); }
+.head { flex-wrap: wrap; }

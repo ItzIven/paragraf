@@ -1,0 +1,756 @@
+{
+ "hinweis": "Selbst geschriebene Übungsfälle, Rechtsstand Dezember 2026",
+ "faelle": [
+  {
+   "id": "fall-ao-1",
+   "fach": "AO",
+   "titel": "Honorar und Spendenquittung",
+   "kurz": "Korrektur eines bestandskräftigen Steuerbescheids und Saldierung",
+   "bloecke": [
+    "AO-08",
+    "AO-07",
+    "AO-05"
+   ],
+   "minuten": 45,
+   "sachverhalt": "Anna Berg ist Angestellte und wohnt in Güstrow. Im Mai 2025 gibt sie beim zuständigen Finanzamt ihre Einkommensteuererklärung für 2024 ab.\nDer Einkommensteuerbescheid 2024 trägt das Datum vom 08.07.2025 (Dienstag) und wird an diesem Tag mit einfachem Brief zur Post gegeben. Er enthält eine ordnungsgemäße Rechtsbehelfsbelehrung, aber keinen Vorbehalt der Nachprüfung und keinen Vorläufigkeitsvermerk. Die Einkommensteuer ist auf 8.200 € festgesetzt. Eine Außenprüfung hat nicht stattgefunden. Berg unternimmt zunächst nichts.\nIm November 2025 erhält das Finanzamt eine Kontrollmitteilung aus der Prüfung einer Volkshochschule. Danach hat Berg 2024 als freie Dozentin Einkünfte von 4.000 € erzielt. In ihrer Erklärung hatte sie davon nichts erwähnt. Bei Berücksichtigung wäre die Steuer um 900 € höher.\nAm 20.11.2025 schreibt Berg selbst an das Finanzamt: Sie habe 2024 an einen gemeinnützigen Verein gespendet und bitte, das noch zu berücksichtigen. Sie legt eine ordnungsgemäße Zuwendungsbestätigung vom 12.12.2024 in Papierform bei. Die Frage nach Spenden im Erklärungsvordruck hatte sie gelesen, aber offen gelassen, weil ihr das Heraussuchen der Bestätigung zu mühsam war. Die Spende ist dem Grunde und der Höhe nach abziehbar. Sie mindert die Steuer um 150 €. Mit der Dozententätigkeit hat sie nichts zu tun.",
+   "aufgaben": [
+    {
+     "id": "1",
+     "text": "Prüfen Sie, ob das Finanzamt den Bescheid wegen der Dozenteneinkünfte ändern muss."
+    },
+    {
+     "id": "2",
+     "text": "Prüfen Sie, ob Berg wegen der Spende einen eigenständigen Anspruch auf Änderung des Bescheids hat."
+    },
+    {
+     "id": "3",
+     "text": "In welcher Höhe ist die Einkommensteuer 2024 neu festzusetzen? Unterstellen Sie, dass noch im Dezember 2025 entschieden wird."
+    }
+   ],
+   "punkte": [
+    {
+     "id": "p1",
+     "aufgabe": "1",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet eine Änderung nach § 164 Abs. 2 AO aus?",
+     "text": "§ 164 Abs. 2 AO scheidet aus: Es fehlt am Vorbehalt der Nachprüfung, der Bescheid enthält keinen.",
+     "norm": "§ 164 Abs. 2 Satz 1 AO",
+     "muster": {
+      "norm": "§ 164 Abs. 2 Satz 1 AO",
+      "merkmal": "wirksamer Vorbehalt der Nachprüfung",
+      "tatsache": "der Bescheid enthält keinen Vorbehalt"
+     }
+    },
+    {
+     "id": "p2",
+     "aufgabe": "1",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet eine Änderung nach § 165 Abs. 2 AO aus?",
+     "text": "§ 165 Abs. 2 AO scheidet aus: Es fehlt an einer vorläufigen Festsetzung, der Bescheid enthält keinen Vorläufigkeitsvermerk.",
+     "norm": "§ 165 Abs. 2 Satz 1 AO",
+     "muster": {
+      "norm": "§ 165 Abs. 2 Satz 1 AO",
+      "merkmal": "vorläufige Steuerfestsetzung",
+      "tatsache": "der Bescheid enthält keinen Vorläufigkeitsvermerk"
+     }
+    },
+    {
+     "id": "p3",
+     "aufgabe": "1",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet für die Dozenteneinkünfte § 129 AO aus?",
+     "text": "§ 129 AO scheidet aus: Es fehlt an einer offenbaren Unrichtigkeit beim Erlass des Bescheids. Das Finanzamt hat die Erklärung fehlerfrei umgesetzt und kannte die Einkünfte nicht.",
+     "norm": "§ 129 Satz 1 AO",
+     "muster": {
+      "norm": "§ 129 Satz 1 AO",
+      "merkmal": "offenbare Unrichtigkeit, die dem Finanzamt beim Erlass unterlaufen ist",
+      "tatsache": "das Finanzamt kannte die Einkünfte nicht, in der Erklärung standen sie nicht"
+     }
+    },
+    {
+     "id": "p4",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Welches Merkmal des § 173 Abs. 1 Nr. 1 AO erfüllen die Dozenteneinkünfte zuerst?",
+     "text": "Tatsache: Die Dozententätigkeit und die daraus erzielten Einkünfte sind ein Lebenssachverhalt, der Merkmal eines steuergesetzlichen Tatbestands sein kann.",
+     "norm": "§ 173 Abs. 1 Nr. 1 AO"
+    },
+    {
+     "id": "p5",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Wann ist eine Tatsache nachträglich bekannt geworden, und wie ist es hier?",
+     "text": "Nachträglich bekannt: Das Finanzamt erfuhr erst im November 2025 durch die Kontrollmitteilung davon, also nach der Steuerfestsetzung vom 08.07.2025.",
+     "norm": "§ 173 Abs. 1 Nr. 1 AO"
+    },
+    {
+     "id": "p6",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Welche steuerliche Folge verlangt § 173 Abs. 1 Nr. 1 AO?",
+     "text": "Höhere Steuer: Die Einkünfte führen zu einer um 900 € höheren Steuer.",
+     "norm": "§ 173 Abs. 1 Nr. 1 AO"
+    },
+    {
+     "id": "p7",
+     "aufgabe": "1",
+     "art": "abgegrenzt",
+     "frage": "Warum steht die Änderungssperre des § 173 Abs. 2 AO nicht entgegen?",
+     "text": "§ 173 Abs. 2 AO greift nicht: Der Bescheid ist nicht auf Grund einer Außenprüfung bei Berg ergangen.",
+     "norm": "§ 173 Abs. 2 Satz 1 AO",
+     "muster": {
+      "norm": "§ 173 Abs. 2 Satz 1 AO",
+      "merkmal": "Bescheid auf Grund einer Außenprüfung",
+      "tatsache": "bei Berg hat keine Außenprüfung stattgefunden"
+     }
+    },
+    {
+     "id": "p8",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Wann beginnt und endet hier die Festsetzungsfrist?",
+     "text": "Festsetzungsfrist: Berg war erklärungspflichtig (§ 46 Abs. 2 Nr. 1 EStG). Beginn mit Ablauf des 31.12.2025, Dauer vier Jahre, Ende mit Ablauf des 31.12.2029. Die Änderung im Dezember 2025 ist möglich.",
+     "norm": "§ 169 Abs. 1 Satz 1, Abs. 2 Satz 1 Nr. 2, § 170 Abs. 2 Satz 1 Nr. 1 AO"
+    },
+    {
+     "id": "p9",
+     "aufgabe": "1",
+     "art": "ergebnis",
+     "frage": "Wie lautet das Ergebnis zu Aufgabe 1?",
+     "text": "Ergebnis: Das Finanzamt muss den Bescheid nach § 173 Abs. 1 Nr. 1 AO ändern. Die Vorschrift räumt kein Ermessen ein.",
+     "norm": "§ 173 Abs. 1 Nr. 1 AO"
+    },
+    {
+     "id": "p10",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Warum hilft Berg ein Einspruch nicht mehr?",
+     "text": "Ein Einspruch wäre verspätet: Bekanntgabe am Montag, 14.07.2025 (vierter Tag war Samstag, der 12.07.2025), Fristende mit Ablauf des 14.08.2025, Schreiben erst vom 20.11.2025.",
+     "norm": "§ 355 Abs. 1 Satz 1, § 122 Abs. 2 Nr. 1, § 108 Abs. 3 AO",
+     "muster": {
+      "norm": "§ 355 Abs. 1 Satz 1 AO",
+      "merkmal": "Einlegung innerhalb eines Monats nach Bekanntgabe",
+      "tatsache": "das Schreiben stammt vom 20.11.2025, die Frist endete am 14.08.2025"
+     }
+    },
+    {
+     "id": "p11",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet Wiedereinsetzung nach § 110 AO aus?",
+     "text": "§ 110 AO scheidet aus: Berg war nicht ohne Verschulden verhindert. Sie hat aus Bequemlichkeit nichts unternommen.",
+     "norm": "§ 110 Abs. 1 Satz 1 AO",
+     "muster": {
+      "norm": "§ 110 Abs. 1 Satz 1 AO",
+      "merkmal": "Verhinderung ohne Verschulden",
+      "tatsache": "ihr war das Heraussuchen der Bestätigung zu mühsam"
+     }
+    },
+    {
+     "id": "p12",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet ein Antrag auf schlichte Änderung aus?",
+     "text": "§ 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO scheidet aus: Ein Antrag zugunsten der Steuerpflichtigen muss vor Ablauf der Einspruchsfrist gestellt sein. Er ging erst danach ein.",
+     "norm": "§ 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO",
+     "muster": {
+      "norm": "§ 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO",
+      "merkmal": "Antrag vor Ablauf der Einspruchsfrist",
+      "tatsache": "der Antrag stammt vom 20.11.2025, die Frist endete am 14.08.2025"
+     }
+    },
+    {
+     "id": "p13",
+     "aufgabe": "2",
+     "art": "geprueft",
+     "frage": "Welche Merkmale des § 173 Abs. 1 Nr. 2 AO liegen bei der Spende vor?",
+     "text": "Die Spende ist eine Tatsache, die erst am 20.11.2025 bekannt wurde und zu einer um 150 € niedrigeren Steuer führt.",
+     "norm": "§ 173 Abs. 1 Nr. 2 Satz 1 AO"
+    },
+    {
+     "id": "p14",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Woran scheitert § 173 Abs. 1 Nr. 2 Satz 1 AO?",
+     "text": "§ 173 Abs. 1 Nr. 2 Satz 1 AO scheitert am groben Verschulden: Berg hat die ausdrückliche Frage nach Spenden gelesen und bewusst nicht beantwortet.",
+     "norm": "§ 173 Abs. 1 Nr. 2 Satz 1 AO",
+     "muster": {
+      "norm": "§ 173 Abs. 1 Nr. 2 Satz 1 AO",
+      "merkmal": "kein grobes Verschulden am nachträglichen Bekanntwerden",
+      "tatsache": "sie hat die Frage nach Spenden gelesen und bewusst offen gelassen"
+     }
+    },
+    {
+     "id": "p15",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Warum ist das Verschulden nicht nach § 173 Abs. 1 Nr. 2 Satz 2 AO unbeachtlich?",
+     "text": "§ 173 Abs. 1 Nr. 2 Satz 2 AO hilft nicht: Es fehlt am Zusammenhang mit der steuererhöhenden Tatsache. Die Spende hat mit der Dozententätigkeit nichts zu tun.",
+     "norm": "§ 173 Abs. 1 Nr. 2 Satz 2 AO",
+     "muster": {
+      "norm": "§ 173 Abs. 1 Nr. 2 Satz 2 AO",
+      "merkmal": "unmittelbarer oder mittelbarer Zusammenhang mit der steuererhöhenden Tatsache",
+      "tatsache": "die Spende hat mit der Dozententätigkeit nichts zu tun"
+     }
+    },
+    {
+     "id": "p16",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Warum ist die Zuwendungsbestätigung kein rückwirkendes Ereignis?",
+     "text": "§ 175 Abs. 1 Satz 1 Nr. 2 AO scheidet aus: Die nachträgliche Vorlage einer Bestätigung gilt nicht als rückwirkendes Ereignis.",
+     "norm": "§ 175 Abs. 1 Satz 1 Nr. 2, Abs. 2 Satz 2 AO",
+     "muster": {
+      "norm": "§ 175 Abs. 1 Satz 1 Nr. 2 AO",
+      "merkmal": "rückwirkendes Ereignis",
+      "tatsache": "Berg hat nur eine Bestätigung nachträglich vorgelegt (§ 175 Abs. 2 Satz 2 AO)"
+     }
+    },
+    {
+     "id": "p17",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet § 173a AO aus?",
+     "text": "§ 173a AO scheidet aus: Es fehlt an einem Schreib- oder Rechenfehler. Berg hat die Angabe bewusst weggelassen.",
+     "norm": "§ 173a AO",
+     "muster": {
+      "norm": "§ 173a AO",
+      "merkmal": "Schreib- oder Rechenfehler bei Erstellung der Steuererklärung",
+      "tatsache": "sie hat die Frage bewusst offen gelassen"
+     }
+    },
+    {
+     "id": "p18",
+     "aufgabe": "2",
+     "art": "ergebnis",
+     "frage": "Wie lautet das Ergebnis zu Aufgabe 2?",
+     "text": "Ergebnis: Berg hat wegen der Spende keinen eigenständigen Anspruch auf Änderung.",
+     "norm": "§ 172 Abs. 1 AO"
+    },
+    {
+     "id": "p19",
+     "aufgabe": "3",
+     "art": "geprueft",
+     "frage": "Über welche Vorschrift wirkt sich die Spende trotzdem aus?",
+     "text": "Die nicht berücksichtigte Spende ist ein materieller Fehler. Er ist bei einer Änderung zuungunsten von Amts wegen gegenzurechnen, auch wenn § 173 Abs. 1 Nr. 2 AO nicht greift.",
+     "norm": "§ 177 Abs. 1, Abs. 3 AO"
+    },
+    {
+     "id": "p20",
+     "aufgabe": "3",
+     "art": "geprueft",
+     "frage": "Wie weit reicht die Saldierung nach § 177 Abs. 1 AO hier?",
+     "text": "Änderungsrahmen: Die Änderung nach § 173 Abs. 1 Nr. 1 AO reicht bis 900 €. Der Fehler von 150 € liegt vollständig darin.",
+     "norm": "§ 177 Abs. 1 AO"
+    },
+    {
+     "id": "p21",
+     "aufgabe": "3",
+     "art": "ergebnis",
+     "frage": "Auf welchen Betrag ist die Einkommensteuer 2024 festzusetzen?",
+     "text": "Ergebnis: 8.200 € + 900 € − 150 € = 8.950 €.",
+     "norm": "§ 173 Abs. 1 Nr. 1, § 177 Abs. 1 AO"
+    }
+   ],
+   "loesung": [
+    {
+     "h": "Aufgabe 1: Änderung wegen der Dozenteneinkünfte"
+    },
+    {
+     "h": "I. Änderungsnorm"
+    },
+    {
+     "p": "p1",
+     "t": "§ 164 Abs. 2 Satz 1 AO scheidet aus. Es fehlt an einem {{Vorbehalt der Nachprüfung|Vorbehalt|VdN|Nachprüfungsvorbehalt}}, denn der Bescheid enthält keinen."
+    },
+    {
+     "p": "p2",
+     "t": "§ 165 Abs. 2 Satz 1 AO scheidet aus. Es fehlt an einer {{vorläufigen|vorläufig}} Festsetzung, denn der Bescheid enthält keinen entsprechenden Vermerk."
+    },
+    {
+     "p": "p3",
+     "t": "§ 129 Satz 1 AO scheidet aus. Es fehlt an einer {{offenbaren Unrichtigkeit|offenbare Unrichtigkeit|offenbaren Unrichtigkeiten}} beim Erlass des Bescheids. Das Finanzamt hat die Erklärung fehlerfrei umgesetzt und wusste von den Einkünften nichts."
+    },
+    {
+     "p": "p4",
+     "t": "In Betracht kommt § 173 Abs. 1 Nr. 1 AO. Eine {{Tatsache}} ist alles, was Merkmal oder Teilstück eines steuergesetzlichen Tatbestands sein kann. Die Dozententätigkeit und die daraus erzielten Einkünfte sind solche Tatsachen."
+    },
+    {
+     "p": "p5",
+     "t": "Sie müssen {{nachträglich|nachträglich bekannt}} bekannt geworden sein, also erst nach der Steuerfestsetzung. Das Finanzamt erfuhr durch die Kontrollmitteilung im November 2025 davon, der Bescheid stammt vom 08.07.2025. Das Merkmal liegt vor."
+    },
+    {
+     "p": "p6",
+     "t": "Die Tatsachen führen zu einer höheren Steuer, nämlich um {{900|900 €|900 Euro}} €."
+    },
+    {
+     "p": "p7",
+     "t": "Die Änderungssperre des § 173 Abs. 2 Satz 1 AO greift nicht ein. Der Bescheid ist nicht auf Grund einer {{Außenprüfung|Betriebsprüfung|Aussenprüfung}} ergangen, denn bei Berg hat keine stattgefunden."
+    },
+    {
+     "h": "II. Festsetzungsfrist"
+    },
+    {
+     "p": "p8",
+     "t": "Die Änderung ist nur vor Ablauf der Festsetzungsfrist zulässig (§ 169 Abs. 1 Satz 1 AO). Die Frist beträgt {{vier|4}} Jahre (§ 169 Abs. 2 Satz 1 Nr. 2 AO). Berg hatte wegen der Dozenteneinkünfte von mehr als 410 € eine Steuererklärung einzureichen (§ 46 Abs. 2 Nr. 1 EStG). Nach § 170 Abs. 2 Satz 1 Nr. 1 AO beginnt die Frist deshalb mit Ablauf des Jahres der Abgabe, also mit Ablauf des {{31.12.2025}}. Sie endet mit Ablauf des {{31.12.2029}}. Ob eine längere Frist nach § 169 Abs. 2 Satz 2 AO gilt, kann offenbleiben."
+    },
+    {
+     "h": "III. Ergebnis"
+    },
+    {
+     "p": "p9",
+     "t": "Das Finanzamt {{muss|hat|ist verpflichtet}} den Bescheid nach § 173 Abs. 1 Nr. 1 AO zu Lasten von Berg ändern. Ermessen besteht nicht („sind … zu ändern“)."
+    },
+    {
+     "h": "Aufgabe 2: Eigenständiger Anspruch wegen der Spende"
+    },
+    {
+     "h": "I. Einspruch und Antrag"
+    },
+    {
+     "p": "p10",
+     "t": "Ein Einspruch wäre verspätet. Der Bescheid gilt am {{vierten|4.|4}} Tag nach der Aufgabe zur Post als bekannt gegeben (§ 122 Abs. 2 Nr. 1 AO). Das wäre Samstag, der 12.07.2025. Nach § 108 Abs. 3 AO verschiebt sich der Tag auf Montag, den {{14.07.2025|14.7.2025}} (BFH vom 14.10.2003, IX R 68/98, zur früheren Drei-Tage-Fiktion). Die Monatsfrist des § 355 Abs. 1 Satz 1 AO endete mit Ablauf des {{14.08.2025|14.8.2025}} (§ 108 Abs. 1 AO, § 187 Abs. 1, § 188 Abs. 2 BGB). Das Schreiben stammt erst vom 20.11.2025."
+    },
+    {
+     "p": "p11",
+     "t": "Wiedereinsetzung nach § 110 Abs. 1 Satz 1 AO scheidet aus. Berg war nicht {{ohne Verschulden|unverschuldet|schuldlos}} verhindert, denn ihr war das Heraussuchen der Bestätigung nur zu mühsam."
+    },
+    {
+     "p": "p12",
+     "t": "Eine schlichte Änderung nach § 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO scheidet aus. Zugunsten der Steuerpflichtigen muss der Antrag vor Ablauf der {{Einspruchsfrist|Rechtsbehelfsfrist}} gestellt sein. Daran fehlt es, denn die Frist endete am 14.08.2025."
+    },
+    {
+     "h": "II. Neue Tatsache zugunsten"
+    },
+    {
+     "p": "p13",
+     "t": "In Betracht kommt § 173 Abs. 1 Nr. 2 Satz 1 AO. Die Spende ist eine Tatsache. Sie wurde erst am 20.11.2025 bekannt und führt zu einer {{niedrigeren|geringeren|kleineren}} Steuer."
+    },
+    {
+     "p": "p14",
+     "t": "Berg darf aber kein {{grobes Verschulden}} am nachträglichen Bekanntwerden treffen. Das sind Vorsatz und grobe Fahrlässigkeit. Wer eine im Vordruck ausdrücklich gestellte Frage nicht beantwortet, handelt regelmäßig grob schuldhaft (BFH vom 09.08.1991, III R 24/87). Berg hatte die Frage gelesen und bewusst offen gelassen. Das Merkmal fehlt."
+    },
+    {
+     "p": "p15",
+     "t": "Das Verschulden ist auch nicht nach § 173 Abs. 1 Nr. 2 Satz 2 AO unbeachtlich. Es fehlt am unmittelbaren oder mittelbaren {{Zusammenhang}} mit der steuererhöhenden Tatsache, denn die Spende hat mit der Dozententätigkeit nichts zu tun."
+    },
+    {
+     "h": "III. Weitere Vorschriften"
+    },
+    {
+     "p": "p16",
+     "t": "§ 175 Abs. 1 Satz 1 Nr. 2 AO scheidet aus. Es fehlt an einem {{rückwirkenden Ereignis|rückwirkendes Ereignis}}. Die nachträgliche Vorlage einer Bestätigung gilt nach § 175 Abs. 2 Satz 2 AO nicht als solches."
+    },
+    {
+     "p": "p17",
+     "t": "§ 173a AO scheidet aus. Es fehlt an einem {{Schreib- oder Rechenfehler|Schreibfehler oder Rechenfehler|Schreibfehler|Rechenfehler}} bei Erstellung der Erklärung, denn Berg hat die Angabe bewusst weggelassen."
+    },
+    {
+     "h": "IV. Ergebnis"
+    },
+    {
+     "p": "p18",
+     "t": "Berg hat wegen der Spende {{keinen|kein}} eigenständigen Anspruch auf Änderung."
+    },
+    {
+     "h": "Aufgabe 3: Neue Festsetzung"
+    },
+    {
+     "h": "I. Berichtigung materieller Fehler"
+    },
+    {
+     "p": "p19",
+     "t": "Der Bescheid wird nach Aufgabe 1 zuungunsten von Berg geändert. Dabei sind nach § 177 Abs. 1 AO {{materielle Fehler|materieller Fehler|materiellen Fehler}} zu berichtigen, die nicht Anlass der Änderung sind. Die Spende war abziehbar und fehlt im Bescheid, die festgesetzte Steuer weicht also von der gesetzlich entstandenen ab (§ 177 Abs. 3 AO). Dass § 173 Abs. 1 Nr. 2 AO nicht greift, ist unerheblich (Verwaltungsauffassung: AEAO zu § 177 Nr. 1)."
+    },
+    {
+     "p": "p20",
+     "t": "Berichtigt wird nur, {{soweit die Änderung reicht|soweit die Aenderung reicht|im Änderungsrahmen}}. Der Rahmen beträgt 900 €. Der Fehler von 150 € liegt vollständig darin."
+    },
+    {
+     "h": "II. Ergebnis"
+    },
+    {
+     "p": "p21",
+     "t": "Die Einkommensteuer 2024 ist auf 8.200 € + 900 € − 150 € = {{8.950|8950|8.950 €|8950 €}} € festzusetzen."
+    }
+   ],
+   "hinweise": [
+    "Steuererhöhende und steuermindernde Tatsachen immer getrennt prüfen, erst danach saldieren.",
+    "§ 177 AO ist keine eigene Änderungsnorm. Er wirkt nur, wenn der Bescheid ohnehin geändert wird."
+   ]
+  },
+  {
+   "id": "fall-ao-2",
+   "fach": "AO",
+   "titel": "Der Unfall vor dem Fristende",
+   "kurz": "Zulässigkeit des Einspruchs, Wiedereinsetzung und Verböserung",
+   "bloecke": [
+    "AO-09",
+    "AO-05",
+    "AO-08"
+   ],
+   "minuten": 45,
+   "sachverhalt": "Ben Krüger ist Angestellter und wohnt in Rostock. Sein Einkommensteuerbescheid 2025 wird am Freitag, dem 04.09.2026, mit einfachem Brief zur Post gegeben. Er enthält eine ordnungsgemäße Rechtsbehelfsbelehrung, keinen Vorbehalt der Nachprüfung und keinen Vorläufigkeitsvermerk. Die Einkommensteuer ist auf 6.400 € festgesetzt. Im Briefkopf nennt das Finanzamt seine E-Mail-Adresse.\nAm 05.10.2026 wird Krüger als Fußgänger unverschuldet von einem Auto angefahren. Bis zum 16.10.2026 liegt er ohne Bewusstsein im Krankenhaus. Einen Vertreter hat er nicht. Danach ist er wieder voll handlungsfähig.\nAm 29.10.2026 schreibt er dem zuständigen Finanzamt eine einfache E-Mail, die am selben Tag eingeht: „Mit meinem Steuerbescheid 2025 vom 04.09.2026 bin ich nicht einverstanden. Es fehlen 400 € für Fachbücher. Wegen meines Unfalls konnte ich mich nicht früher melden.“ Name und Steuernummer stehen darunter. Die Rechnungen und der Entlassungsbericht des Krankenhauses mit den genannten Daten hängen an.\nDie 400 € sind als Werbungskosten abziehbar und mindern die Steuer um 120 €. Beim Bearbeiten stellt das Finanzamt fest: Es hat 1.000 € für bürgerliche Kleidung als Arbeitsmittel anerkannt. Krüger hatte in der Erklärung offen angegeben, dass es sich um gewöhnliche Anzüge handelt. Der Sachbearbeiter hatte das gelesen und die Kosten nach rechtlicher Prüfung irrtümlich für abziehbar gehalten. Ohne diesen Abzug wäre die Steuer um 300 € höher.",
+   "aufgaben": [
+    {
+     "id": "1",
+     "text": "Prüfen Sie, ob der Einspruch zulässig ist."
+    },
+    {
+     "id": "2",
+     "text": "Darf das Finanzamt im Einspruchsverfahren die Kosten für die Kleidung streichen? Was muss es dabei beachten, und auf welchen Betrag wäre die Steuer festzusetzen?"
+    },
+    {
+     "id": "3",
+     "text": "Wie kann Krüger die höhere Steuer noch verhindern? Prüfen Sie auch, ob das Finanzamt den Bescheid danach noch zu seinen Lasten ändern kann."
+    }
+   ],
+   "punkte": [
+    {
+     "id": "p1",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Warum ist der Einspruch statthaft?",
+     "text": "Statthaftigkeit: Der Einkommensteuerbescheid ist ein Verwaltungsakt in einer Abgabenangelegenheit. Ein Ausschluss nach § 348 AO liegt nicht vor.",
+     "norm": "§ 347 Abs. 1 Satz 1 Nr. 1 AO"
+    },
+    {
+     "id": "p2",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Warum ist Krüger einspruchsbefugt?",
+     "text": "Beschwer: Krüger macht geltend, dass die Steuer wegen fehlender Werbungskosten zu hoch festgesetzt ist.",
+     "norm": "§ 350 AO"
+    },
+    {
+     "id": "p3",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Genügt die einfache E-Mail der Form?",
+     "text": "Form: Die E-Mail ist elektronisch eingereicht und lässt erkennen, wer Einspruch einlegt. Das Finanzamt hat den Zugang durch die E-Mail-Adresse im Briefkopf eröffnet.",
+     "norm": "§ 357 Abs. 1 Satz 1 und 2, § 87a Abs. 1 Satz 1 AO"
+    },
+    {
+     "id": "p4",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Schadet es, dass Krüger das Wort „Einspruch“ nicht verwendet?",
+     "text": "Bezeichnung: Das fehlende Wort „Einspruch“ schadet nicht. Aus der E-Mail geht hervor, dass er den Bescheid überprüft haben will.",
+     "norm": "§ 357 Abs. 1 Satz 3 AO"
+    },
+    {
+     "id": "p5",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Wann gilt der Bescheid als bekannt gegeben?",
+     "text": "Bekanntgabe: Aufgabe zur Post am 04.09.2026, Bekanntgabe am vierten Tag danach, also am Dienstag, dem 08.09.2026.",
+     "norm": "§ 122 Abs. 2 Nr. 1 AO"
+    },
+    {
+     "id": "p6",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Wann endet die Einspruchsfrist, und ist sie gewahrt?",
+     "text": "Frist: Beginn mit Ablauf des 08.09.2026, Ende mit Ablauf des 08.10.2026 (Donnerstag). Die E-Mail vom 29.10.2026 ist verspätet.",
+     "norm": "§ 355 Abs. 1 Satz 1, § 108 Abs. 1 AO, § 187 Abs. 1, § 188 Abs. 2 BGB"
+    },
+    {
+     "id": "p7",
+     "aufgabe": "1",
+     "art": "abgegrenzt",
+     "frage": "Warum gilt hier nicht die Jahresfrist?",
+     "text": "Die Jahresfrist des § 356 Abs. 2 AO gilt nicht: Es fehlt an einer unterbliebenen oder unrichtigen Belehrung, sie war ordnungsgemäß.",
+     "norm": "§ 356 Abs. 2 Satz 1 AO",
+     "muster": {
+      "norm": "§ 356 Abs. 2 Satz 1 AO",
+      "merkmal": "unterbliebene oder unrichtige Belehrung",
+      "tatsache": "der Bescheid enthält eine ordnungsgemäße Rechtsbehelfsbelehrung"
+     }
+    },
+    {
+     "id": "p8",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "War Krüger ohne Verschulden verhindert?",
+     "text": "Wiedereinsetzung: Krüger war vom 05.10. bis 16.10.2026 bewusstlos und ohne Vertreter, also am Fristende ohne Verschulden verhindert. Er durfte die Frist voll ausschöpfen.",
+     "norm": "§ 110 Abs. 1 Satz 1 AO"
+    },
+    {
+     "id": "p9",
+     "aufgabe": "1",
+     "art": "geprueft",
+     "frage": "Welche weiteren Voraussetzungen hat die Wiedereinsetzung?",
+     "text": "Antrag, Glaubhaftmachung und Nachholung innerhalb eines Monats nach Wegfall des Hindernisses (16.10.2026), also bis zum Ablauf des 16.11.2026. Die E-Mail vom 29.10.2026 mit Entlassungsbericht erfüllt alles.",
+     "norm": "§ 110 Abs. 2 Satz 1 bis 3 AO"
+    },
+    {
+     "id": "p10",
+     "aufgabe": "1",
+     "art": "ergebnis",
+     "frage": "Wie lautet das Ergebnis zu Aufgabe 1?",
+     "text": "Ergebnis: Dem Einspruch ist Wiedereinsetzung zu gewähren. Er ist zulässig.",
+     "norm": "§ 358 AO"
+    },
+    {
+     "id": "p11",
+     "aufgabe": "2",
+     "art": "geprueft",
+     "frage": "Warum darf das Finanzamt die Kleidung überhaupt aufgreifen?",
+     "text": "Umfang: Das Finanzamt hat die Sache in vollem Umfang erneut zu prüfen und ist nicht auf die Fachbücher beschränkt.",
+     "norm": "§ 367 Abs. 2 Satz 1 AO"
+    },
+    {
+     "id": "p12",
+     "aufgabe": "2",
+     "art": "geprueft",
+     "frage": "Wie sind Kleidung und Fachbücher materiell zu beurteilen?",
+     "text": "Materielles Recht: Bürgerliche Kleidung ist keine typische Berufskleidung, die 1.000 € sind nicht abziehbar. Die 400 € für Fachbücher sind abziehbar.",
+     "norm": "§ 9 Abs. 1 Satz 3 Nr. 6, § 12 Nr. 1 EStG"
+    },
+    {
+     "id": "p13",
+     "aufgabe": "2",
+     "art": "geprueft",
+     "frage": "Was muss das Finanzamt vor einer Verböserung tun?",
+     "text": "Verböserungshinweis: Das Finanzamt muss auf die Möglichkeit der Verböserung unter Angabe von Gründen hinweisen und Gelegenheit zur Äußerung geben.",
+     "norm": "§ 367 Abs. 2 Satz 2 AO"
+    },
+    {
+     "id": "p14",
+     "aufgabe": "2",
+     "art": "abgegrenzt",
+     "frage": "Warum braucht das Finanzamt hier keine Korrekturnorm der §§ 172 ff. AO?",
+     "text": "Eine Korrekturnorm wie § 173 Abs. 1 Nr. 1 AO ist nicht nötig und läge auch nicht vor: Die Tatsache war schon bekannt. Im Einspruchsverfahren genügt § 367 Abs. 2 AO.",
+     "norm": "§ 173 Abs. 1 Nr. 1 AO",
+     "muster": {
+      "norm": "§ 173 Abs. 1 Nr. 1 AO",
+      "merkmal": "nachträgliches Bekanntwerden",
+      "tatsache": "Krüger hatte die gewöhnlichen Anzüge in der Erklärung offen angegeben"
+     }
+    },
+    {
+     "id": "p15",
+     "aufgabe": "2",
+     "art": "ergebnis",
+     "frage": "Auf welchen Betrag wäre die Steuer festzusetzen?",
+     "text": "Ergebnis: Die Verböserung ist nach Hinweis zulässig. Die Steuer wäre auf 6.400 € − 120 € + 300 € = 6.580 € festzusetzen.",
+     "norm": "§ 367 Abs. 2 AO"
+    },
+    {
+     "id": "p16",
+     "aufgabe": "3",
+     "art": "geprueft",
+     "frage": "Womit und bis wann kann Krüger die Verböserung verhindern?",
+     "text": "Rücknahme: Krüger kann den Einspruch bis zur Bekanntgabe der Einspruchsentscheidung zurücknehmen, schriftlich oder elektronisch. Folge ist der Verlust des Einspruchs.",
+     "norm": "§ 362 Abs. 1 Satz 1 und 2, Abs. 2 Satz 1 AO"
+    },
+    {
+     "id": "p17",
+     "aufgabe": "3",
+     "art": "abgegrenzt",
+     "frage": "Warum scheiden danach §§ 164, 165 AO aus?",
+     "text": "§§ 164 Abs. 2, 165 Abs. 2 AO scheiden aus: Es fehlt an Vorbehalt und Vorläufigkeit, der Bescheid enthält beides nicht.",
+     "norm": "§ 164 Abs. 2, § 165 Abs. 2 AO",
+     "muster": {
+      "norm": "§ 164 Abs. 2, § 165 Abs. 2 AO",
+      "merkmal": "Vorbehalt der Nachprüfung oder vorläufige Festsetzung",
+      "tatsache": "der Bescheid enthält weder Vorbehalt noch Vorläufigkeitsvermerk"
+     }
+    },
+    {
+     "id": "p18",
+     "aufgabe": "3",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet nach der Rücknahme § 129 AO aus?",
+     "text": "§ 129 AO scheidet aus: Es fehlt an einem mechanischen Versehen. Der Sachbearbeiter hat die Kosten nach rechtlicher Prüfung anerkannt.",
+     "norm": "§ 129 Satz 1 AO",
+     "muster": {
+      "norm": "§ 129 Satz 1 AO",
+      "merkmal": "offenbare Unrichtigkeit (mechanisches Versehen)",
+      "tatsache": "der Sachbearbeiter hat die Kosten nach rechtlicher Prüfung anerkannt"
+     }
+    },
+    {
+     "id": "p19",
+     "aufgabe": "3",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet nach der Rücknahme § 173 Abs. 1 Nr. 1 AO aus?",
+     "text": "§ 173 Abs. 1 Nr. 1 AO scheidet aus: Es fehlt am nachträglichen Bekanntwerden. Die Angabe „gewöhnliche Anzüge“ stand in der Erklärung und wurde gelesen.",
+     "norm": "§ 173 Abs. 1 Nr. 1 AO",
+     "muster": {
+      "norm": "§ 173 Abs. 1 Nr. 1 AO",
+      "merkmal": "nachträgliches Bekanntwerden",
+      "tatsache": "die Angabe stand in der Erklärung und wurde vom Sachbearbeiter gelesen"
+     }
+    },
+    {
+     "id": "p20",
+     "aufgabe": "3",
+     "art": "abgegrenzt",
+     "frage": "Warum scheidet § 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO zu Krügers Lasten aus?",
+     "text": "§ 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO scheidet aus: Es fehlt an Krügers Zustimmung. Mit der Rücknahme will er die höhere Steuer gerade vermeiden.",
+     "norm": "§ 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO",
+     "muster": {
+      "norm": "§ 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO",
+      "merkmal": "Zustimmung des Steuerpflichtigen",
+      "tatsache": "er nimmt den Einspruch zurück, um die höhere Steuer zu vermeiden"
+     }
+    },
+    {
+     "id": "p21",
+     "aufgabe": "3",
+     "art": "abgegrenzt",
+     "frage": "Warum hilft dem Finanzamt § 177 AO nicht?",
+     "text": "§ 177 AO scheidet aus: Es fehlt an einer Änderung, in deren Rahmen saldiert werden könnte. Keine Änderungsnorm greift ein.",
+     "norm": "§ 177 Abs. 1 und 2 AO",
+     "muster": {
+      "norm": "§ 177 Abs. 1 und 2 AO",
+      "merkmal": "Änderung nach einer anderen Vorschrift",
+      "tatsache": "keine der geprüften Änderungsnormen greift ein"
+     }
+    },
+    {
+     "id": "p22",
+     "aufgabe": "3",
+     "art": "ergebnis",
+     "frage": "Wie lautet das Ergebnis zu Aufgabe 3?",
+     "text": "Ergebnis: Nach der Rücknahme bleibt es bei 6.400 €. Das Finanzamt kann nicht mehr verbösern, Krüger verliert aber die Minderung von 120 €.",
+     "norm": "§ 362 AO"
+    }
+   ],
+   "loesung": [
+    {
+     "h": "Aufgabe 1: Zulässigkeit des Einspruchs"
+    },
+    {
+     "h": "I. Statthaftigkeit, Befugnis, Form"
+    },
+    {
+     "p": "p1",
+     "t": "Der Einspruch ist nach § 347 Abs. 1 Satz 1 Nr. 1 AO {{statthaft}}. Der Einkommensteuerbescheid ist ein Verwaltungsakt in einer Abgabenangelegenheit. Ein Ausschluss nach § 348 AO liegt nicht vor."
+    },
+    {
+     "p": "p2",
+     "t": "Krüger ist nach § 350 AO befugt. Er macht geltend, {{beschwert}} zu sein, weil die Steuer ohne die 400 € zu hoch festgesetzt ist."
+    },
+    {
+     "p": "p3",
+     "t": "Der Einspruch ist schriftlich oder {{elektronisch}} einzureichen (§ 357 Abs. 1 Satz 1 AO). Die einfache E-Mail genügt. Aus ihr geht hervor, wer den Einspruch einlegt (§ 357 Abs. 1 Satz 2 AO). Mit der E-Mail-Adresse im Briefkopf hat das Finanzamt den Zugang eröffnet (§ 87a Abs. 1 Satz 1 AO)."
+    },
+    {
+     "p": "p4",
+     "t": "Dass Krüger nur schreibt, er sei „nicht einverstanden“, ist unerheblich. Eine {{unrichtige Bezeichnung|falsche Bezeichnung|unrichtige}} schadet nicht (§ 357 Abs. 1 Satz 3 AO)."
+    },
+    {
+     "h": "II. Einspruchsfrist"
+    },
+    {
+     "p": "p5",
+     "t": "Der Bescheid wurde am 04.09.2026 zur Post gegeben. Er gilt am vierten Tag danach als bekannt gegeben (§ 122 Abs. 2 Nr. 1 AO), also am Dienstag, dem {{08.09.2026|8.9.2026}}."
+    },
+    {
+     "p": "p6",
+     "t": "Die Frist beträgt nach § 355 Abs. 1 Satz 1 AO {{einen Monat|1 Monat|ein Monat}}. Sie beginnt mit Ablauf des 08.09.2026 (§ 108 Abs. 1 AO, § 187 Abs. 1 BGB) und endet mit Ablauf des {{08.10.2026|8.10.2026}}, einem Donnerstag (§ 188 Abs. 2 BGB). Der Einspruch ging am 29.10.2026 und damit verspätet ein."
+    },
+    {
+     "p": "p7",
+     "t": "Die Jahresfrist des § 356 Abs. 2 Satz 1 AO gilt nicht. Es fehlt an einer unterbliebenen oder unrichtigen {{Belehrung|Rechtsbehelfsbelehrung}}, denn der Bescheid war ordnungsgemäß versehen."
+    },
+    {
+     "h": "III. Wiedereinsetzung"
+    },
+    {
+     "p": "p8",
+     "t": "In Betracht kommt Wiedereinsetzung nach § 110 Abs. 1 Satz 1 AO. Krüger müsste {{ohne Verschulden|unverschuldet|schuldlos}} verhindert gewesen sein. Er durfte die Frist bis zum letzten Tag ausschöpfen. Vom 05.10. bis 16.10.2026 war er nach einem unverschuldeten Unfall bewusstlos und hatte keinen Vertreter. Das Merkmal liegt vor."
+    },
+    {
+     "p": "p9",
+     "t": "Der Antrag ist innerhalb {{eines Monats|eines Monates|1 Monats}} nach Wegfall des Hindernisses zu stellen (§ 110 Abs. 2 Satz 1 AO). Das Hindernis fiel am 16.10.2026 weg, die Frist endet mit Ablauf des {{16.11.2026}}. In dieser Zeit ist auch die versäumte Handlung nachzuholen (§ 110 Abs. 2 Satz 3 AO). Die E-Mail vom 29.10.2026 enthält Begründung und Einspruch. Die Tatsachen sind durch den Entlassungsbericht {{glaubhaft|glaubhaft gemacht}} gemacht (§ 110 Abs. 2 Satz 2 AO)."
+    },
+    {
+     "h": "IV. Ergebnis"
+    },
+    {
+     "p": "p10",
+     "t": "Krüger ist Wiedereinsetzung zu gewähren. Der Einspruch ist {{zulässig}} (§ 358 AO)."
+    },
+    {
+     "h": "Aufgabe 2: Verböserung"
+    },
+    {
+     "h": "I. Umfang der Prüfung"
+    },
+    {
+     "p": "p11",
+     "t": "Das Finanzamt hat die Sache {{in vollem Umfang|im vollen Umfang|in vollem Umfang erneut|vollumfänglich}} erneut zu prüfen (§ 367 Abs. 2 Satz 1 AO). Es ist nicht auf die Fachbücher beschränkt."
+    },
+    {
+     "p": "p12",
+     "t": "Arbeitsmittel sind nach § 9 Abs. 1 Satz 3 Nr. 6 EStG auch typische {{Berufskleidung}}. Gewöhnliche Anzüge gehören nicht dazu, sie sind nach § 12 Nr. 1 EStG nicht abziehbar. Die 1.000 € sind zu streichen. Die 400 € für Fachbücher sind anzusetzen."
+    },
+    {
+     "h": "II. Voraussetzungen der Verböserung"
+    },
+    {
+     "p": "p13",
+     "t": "Zum Nachteil darf das Finanzamt nur ändern, wenn es Krüger auf diese Möglichkeit unter Angabe von Gründen {{hingewiesen|hinweist}} und ihm Gelegenheit zur {{Äußerung|Stellungnahme|Aeußerung}} gegeben hat (§ 367 Abs. 2 Satz 2 AO)."
+    },
+    {
+     "p": "p14",
+     "t": "Eine Korrekturnorm wie § 173 Abs. 1 Nr. 1 AO ist daneben nicht erforderlich. Sie läge auch nicht vor. Es fehlt am {{nachträglichen Bekanntwerden|nachträglich bekannt|nachträgliche Bekanntwerden}}, denn Krüger hatte die gewöhnlichen Anzüge in der Erklärung offen angegeben."
+    },
+    {
+     "h": "III. Ergebnis"
+    },
+    {
+     "p": "p15",
+     "t": "Nach dem Hinweis darf das Finanzamt verbösern. Festzusetzen wären 6.400 € − 120 € + 300 € = {{6.580|6580|6.580 €|6580 €}} €."
+    },
+    {
+     "h": "Aufgabe 3: Verhinderung der Verböserung"
+    },
+    {
+     "h": "I. Rücknahme"
+    },
+    {
+     "p": "p16",
+     "t": "Krüger kann den Einspruch {{zurücknehmen|zurückziehen}}, und zwar bis zur Bekanntgabe der Einspruchsentscheidung (§ 362 Abs. 1 Satz 1 AO). Die Form richtet sich nach § 357 Abs. 1 AO (§ 362 Abs. 1 Satz 2 AO). Er verliert damit den eingelegten Einspruch (§ 362 Abs. 2 Satz 1 AO)."
+    },
+    {
+     "h": "II. Spätere Änderung zu Lasten von Krüger"
+    },
+    {
+     "p": "p17",
+     "t": "§ 164 Abs. 2 und § 165 Abs. 2 AO scheiden aus. Es fehlt an {{Vorbehalt|Vorbehalt der Nachprüfung}} und Vorläufigkeit, denn der Bescheid enthält beides nicht."
+    },
+    {
+     "p": "p18",
+     "t": "§ 129 Satz 1 AO scheidet aus. Es fehlt an einem {{mechanischen|mechanisches}} Versehen, denn der Sachbearbeiter hat die Kosten nach rechtlicher Prüfung anerkannt."
+    },
+    {
+     "p": "p19",
+     "t": "§ 173 Abs. 1 Nr. 1 AO scheidet aus. Es fehlt am nachträglichen {{Bekanntwerden}}, denn die Angabe stand in der Erklärung und wurde gelesen."
+    },
+    {
+     "p": "p20",
+     "t": "§ 172 Abs. 1 Satz 1 Nr. 2 Buchst. a AO scheidet aus. Es fehlt an der {{Zustimmung}} von Krüger, denn er will die höhere Steuer gerade vermeiden."
+    },
+    {
+     "p": "p21",
+     "t": "§ 177 AO scheidet aus. Die Vorschrift setzt eine {{Änderung|andere Änderung|Aenderung}} nach einer anderen Norm voraus, und keine greift ein."
+    },
+    {
+     "h": "III. Ergebnis"
+    },
+    {
+     "p": "p22",
+     "t": "Nach der Rücknahme bleibt die Steuer bei {{6.400|6400|6.400 €|6400 €}} €. Das Finanzamt kann nicht mehr verbösern. Krüger verliert aber die Minderung um 120 €."
+    }
+   ],
+   "hinweise": [
+    "Bei der Verböserung immer drei Schritte schreiben: volle Überprüfung, Hinweis mit Gründen, Gelegenheit zur Äußerung.",
+    "Nach einer Rücknahme jede Änderungsnorm einzeln ausschließen, nicht nur „bestandskräftig“ schreiben."
+   ]
+  }
+ ]
+}

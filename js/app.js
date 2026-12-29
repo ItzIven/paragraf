@@ -10,20 +10,22 @@ import * as schemata from './views/schemata.js';
 import * as pruefen from './views/pruefen.js';
 import * as suche from './views/suche.js';
 import * as marken from './views/marken.js';
+import { loadFaelle } from './faelle.js';
+import * as faelle from './views/faelle.js';
 import * as gesetze from './views/gesetze.js';
 import * as einstellungen from './views/einstellungen.js';
 
-const routes = { heute, bloecke, karten, schemata, pruefen, suche, marken, gesetze, einstellungen };
+const routes = { heute, bloecke, karten, schemata, pruefen, suche, marken, gesetze, faelle, einstellungen };
 let current = null;
 
 function route() {
-  const view = $('#view'); closeGesetz();
+  const view = $('#view'); closeGesetz(); document.body.classList.remove('fokus');
   if (!activeProfile()) { document.body.classList.add('gated'); $('.nav').hidden = true; renderGate(view, start); return; }
   $('.nav').hidden = false;
   const [name, ...params] = (location.hash.replace(/^#\/?/, '') || 'heute').split('/');
   const r = routes[name] || heute;
   current = r;
-  $$('.nav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.tab === name || (!routes[name] && a.dataset.tab === 'heute')));
+  $$('.nav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.tab === name || (name === 'faelle' && a.dataset.tab === 'pruefen' && innerWidth < 760) || (!routes[name] && a.dataset.tab === 'heute')));
   $$('.nav a[aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
   view.innerHTML = '';
   r.render(view, params.map(decodeURIComponent));
@@ -44,7 +46,7 @@ window.addEventListener('hashchange', route);
 onChange(() => current?.onStoreChange?.());
 
 (async function boot() {
-  await Promise.all([loadContent(), initGesetz()]);
+  await Promise.all([loadContent(), initGesetz(), loadFaelle()]);
   if (device.active && activeProfile()) await start(device.active); else route();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

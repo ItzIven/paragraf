@@ -28,6 +28,7 @@ export function render(view, [kind, arg]) {
   view.innerHTML = `
     <div class="head"><div><h1>Wissen prüfen</h1><div class="sub">${pool.length} Fragen in der Auswahl</div></div></div>
     ${loginHint()}
+    <a class="panel fall-link" href="#/faelle"><span><b>Falltrainer</b><br><span class="small muted">Ganze Fälle schreiben und Punkt für Punkt vergleichen</span></span><span class="btn">Öffnen</span></a>
     <div class="mode-pick" role="group" aria-label="Modus">
       <button data-mode="training" aria-pressed="${cfg.mode === 'training'}"><h3>Training</h3><span class="small muted">Nach jeder Frage siehst du die Lösung mit Norm und Begründung.</span></button>
       <button data-mode="klausur" aria-pressed="${cfg.mode === 'klausur'}"><h3>Klausurmodus</h3><span class="small muted">Mit Zeitlimit, Punkten und Notenpunkten, Auswertung erst am Ende.</span></button>
