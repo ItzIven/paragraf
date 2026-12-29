@@ -101,4 +101,4 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 ## Stand (29.12.2026, v0.8.1)
 - Rechtsstand: Jahressteuergesetz 2026 (BGBl. 2026 I Nr. 408, in Kraft ab 23.12.2026) eingearbeitet, Gesetzestexte vom 29.12.2026. Wichtig: § 238 Abs. 1a AO ab 2027 0,3 % je Monat, § 367 Abs. 2 S. 1 AO „ist berechtigt“, § 122 Abs. 7, § 152 Abs. 4, § 352 AO, § 6f, § 23 Abs. 1 Nr. 1 S. 4 EStG. `ft-ust-*` mit § 3f UStG sind bis zur nächsten Gesetzesaktualisierung nach dem 01.01.2027 auffällig, das ist richtig so.
 - v0.8.2: `sw.js` nimmt bei Serverfehlern (5xx) die letzte gute Fassung und speichert Fehlerantworten nie. Test: `python3 tools/test/stoerung.py`.
-- Inhalte Version 2026-12-29: 987 Karten, 1.087 Fragen, 249 Schemata (Finanzwirt-Trainer, Stand 29.12.2026: 150 geänderte, 12 neue Einträge).
+- Inhalte Version 2026-12-29: 987 Karten, 1.087 Fragen, 249 Schemata (Finanzwirt-Trainer, Stand 29.12.2026: 150 geänderte, 12 neue Einträge). Am 29.12.2026 hochgeladen: Dateien im eingebauten Browser je Fach von github.com/…/raw per Hash an `paragraf/README.md` geben, dort in IndexedDB `paragraf.content.local` legen, Iven meldet sich über die Karte an, dann „Auf Supabase hochladen“.
