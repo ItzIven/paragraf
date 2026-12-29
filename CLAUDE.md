@@ -97,3 +97,7 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 ## Stand (29.12.2026, v0.8.0)
 - Zwischenziel Hauptstudium: `plan.hauptstudium` (Standard 2027-02-01). Bis dahin Abschnitt `fit`: Grundgerüst (Stufe 1) zuerst, täglich 10 Grundlagenfragen (`#/pruefen/grundlagen`). `tagesmenge()` in `js/plan.js`, Obergrenze `hoechstens()`.
 - Ohne Eintrag gilt vor dem Hauptstudium Praxis, danach Theorie.
+
+## Stand (29.12.2026, v0.8.1)
+- Rechtsstand: Jahressteuergesetz 2026 (BGBl. 2026 I Nr. 408, in Kraft ab 23.12.2026) eingearbeitet, Gesetzestexte vom 29.12.2026. Wichtig: § 238 Abs. 1a AO ab 2027 0,3 % je Monat, § 367 Abs. 2 S. 1 AO „ist berechtigt“, § 122 Abs. 7, § 152 Abs. 4, § 352 AO, § 6f, § 23 Abs. 1 Nr. 1 S. 4 EStG. `ft-ust-*` mit § 3f UStG sind bis zur nächsten Gesetzesaktualisierung nach dem 01.01.2027 auffällig, das ist richtig so.
+- Inhalte Version 2026-12-29: 987 Karten, 1.087 Fragen, 249 Schemata (Finanzwirt-Trainer, Stand 29.12.2026: 150 geänderte, 12 neue Einträge).

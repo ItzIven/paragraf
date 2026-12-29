@@ -1,6 +1,6 @@
 // Service Worker: App-Hülle offline verfügbar machen.
 // Bei jeder Veröffentlichung VERSION erhöhen, damit Geräte das Update laden.
-const VERSION = 'paragraf-0.8.0';
+const VERSION = 'paragraf-0.8.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/store.js', 'js/srs.js', 'js/content.js', 'js/ui.js', 'js/supabase.js', 'js/idb.js', 'js/stats.js', 'js/marken.js', 'js/normen.js', 'js/gesetz.js', 'js/faelle.js', 'js/plan.js', 'content/faelle/ao.json', 'assets/schrift/saira.woff2', 'content/gesetze/index.json',

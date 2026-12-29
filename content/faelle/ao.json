@@ -496,7 +496,7 @@
      "aufgabe": "2",
      "art": "geprueft",
      "frage": "Warum darf das Finanzamt die Kleidung überhaupt aufgreifen?",
-     "text": "Umfang: Das Finanzamt hat die Sache in vollem Umfang erneut zu prüfen und ist nicht auf die Fachbücher beschränkt.",
+     "text": "Umfang: Das Finanzamt darf die Sache in vollem Umfang erneut prüfen und ist nicht auf die Fachbücher beschränkt.",
      "norm": "§ 367 Abs. 2 Satz 1 AO"
     },
     {
@@ -682,7 +682,7 @@
     },
     {
      "p": "p11",
-     "t": "Das Finanzamt hat die Sache {{in vollem Umfang|im vollen Umfang|in vollem Umfang erneut|vollumfänglich}} erneut zu prüfen (§ 367 Abs. 2 Satz 1 AO). Es ist nicht auf die Fachbücher beschränkt."
+     "t": "Das Finanzamt ist berechtigt, die Sache {{in vollem Umfang|im vollen Umfang|in vollem Umfang erneut|vollumfänglich}} erneut zu prüfen (§ 367 Abs. 2 Satz 1 AO). Es ist nicht auf die Fachbücher beschränkt."
     },
     {
      "p": "p12",
