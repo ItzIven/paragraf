@@ -106,3 +106,4 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 ## Stand (29.12.2026, Etappe 4)
 - Prüfung der FT-Einträge: Korrekturen nur in `import/korrekturen.json`, danach `python3 tools/import_ft.py <version>`; geprüfte IDs in `import/geprueft.json` (privates Repository).
 - Zweites Kassengesetz (BGBl. 2026 I Nr. 412, verkündet 22.12.2026): Kassenpflicht § 146b AO neu, Kassen-Nachschau künftig § 146d AO. Die Gesetzestexte in der App enthalten das noch nicht; nach der Konsolidierung aktualisieren.
+- AO-Grundgerüst geprüft, Inhaltsversion `2026-12-29d` (Upload nach Supabase steht aus). Nächste Sitzung: USt Stufe 1. Typische FT-Fehler: Übergangsfristen für 2024 (Art. 97 § 36 EGAO: 16 statt 14 Monate), § 177 Abs. 1/2 verwechselt, Sätze aus anderen Aufgabenteilen, „Schriftform“ statt schriftlich oder elektronisch.
