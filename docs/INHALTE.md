@@ -93,3 +93,5 @@ Einträge mit `"von": "FT"` stammen mit Zustimmung des Autors aus dem Finanzwirt
 - `punkte`: `{ id, aufgabe, art: 'geprueft'|'abgegrenzt'|'ergebnis', frage, text, norm, muster? }`. `muster` (`norm`, `merkmal`, `tatsache`) ist bei `abgegrenzt` Pflicht. IDs nach der Veröffentlichung nie ändern, daran hängt der Lernstand.
 - `loesung`: Überschrift `{ h }` oder Absatz `{ p: punktId, t }`. Jeder Punkt genau ein Absatz mit mindestens einer Lücke `{{Lösung|auch richtig}}`.
 - Prüfen: `node tools/pruefe-normen.mjs content/faelle/ao.json` und `node tools/test/faelle.mjs`.
+
+Im Browser macht `tools/import-ft.mjs` dieselbe Umwandlung (gleiche Prüfsummen wie `import_ft.py`).
