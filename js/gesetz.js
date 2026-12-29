@@ -1,7 +1,7 @@
 // Gesetzesleser: als Fenster neben Karte/Frage und als eigene Seite (#/gesetze).
 // Texte: amtliche Fassungen von gesetze-im-internet.de, umgewandelt mit tools/gesetze (gemeinfrei, § 5 UrhG).
 import { esc, toast } from './ui.js';
-import { setLaws, linkify, refs, refStr, parseRef, label, onlyLaw, lawKey } from './normen.js';
+import { setLaws, linkify, refs, refStr, parseRef, label, onlyLaw, wahl, lawKey } from './normen.js';
 
 const CACHE = 'paragraf-gesetze';
 let index = [], stand = '', ready = false, box = null, last = null;
@@ -42,8 +42,16 @@ async function vorladen() {
 }
 
 /* ---- Verweise in Karten, Fragen und Schemata ---- */
-export const gesetzButton = () => (ready ? '<button type="button" class="btn btn--ghost ges-btn" data-gesetz>§ Gesetz</button>' : '');
-export const nl = (html, norm = '', strict = false) => (ready ? linkify(html, strict ? { strict: true } : { law: onlyLaw(norm) }) : html);
+// Ohne Normangabe neutral („§ Gesetz“); mit Normangabe (erst nach der Antwort übergeben) direkt zum ersten Paragrafen
+export const gesetzButton = (norm) => {
+  if (!ready) return '';
+  const r = norm && refs([norm])[0];
+  return r ? `<button type="button" class="btn btn--ghost ges-btn" data-ref="${refStr(r)}">§ ${esc(r.n)} ${r.k}</button>` : '<button type="button" class="btn btn--ghost ges-btn" data-gesetz>§ Gesetz</button>';
+};
+export const nl = (html, norm = '', strict = false) => (ready ? linkify(html, strict ? { strict: true, law: onlyLaw(html), ext: true } : { wahl: wahl(norm), ext: true }) : html);
+// Normangabe selbst. Und Text vor der Antwort: nur Paragrafen, die dort mit Gesetz ausgeschrieben stehen (verrät nichts)
+export const nlNorm = (norm) => nl(esc(norm || ''), '', true);
+export const nlFrage = (html) => (ready ? linkify(html, { ext: true }) : html);
 export function normChips(texts) {
   const r = ready ? refs(texts).slice(0, 10) : [];
   return r.length ? `<div class="norm-chips"><span class="small muted">Im Gesetz nachlesen</span>${r.map((x) => `<button type="button" class="chip" data-ref="${refStr(x)}">${esc(label(x))}</button>`).join('')}</div>` : '';

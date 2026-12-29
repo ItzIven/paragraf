@@ -1,5 +1,5 @@
 import { esc, sheet, toast, pct, shuffle } from '../ui.js';
-import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
+import { gesetzButton, bindGesetz, normChips, nl, nlNorm } from '../gesetz.js';
 import * as F from '../faelle.js';
 
 // #/faelle · #/faelle/<id>[/lesen|luecken|schreiben] · #/faelle/wiederholen
@@ -60,7 +60,7 @@ function lesen(view, f) {
   const p = new Map(f.punkte.map((x) => [x.id, x]));
   view.innerHTML = `${top(f, 'Musterlösung', gesetzButton())}${svPanel(f)}
     <article class="loesung">${f.loesung.map((l) => (l.h ? kopf(l.h) : `<div class="lz lz--${p.get(l.p).art}">${marke(p.get(l.p).art)}<p>${nl(esc(F.ohneLuecken(l.t)), '', true)}</p></div>`)).join('')}</article>
-    ${f.hinweise?.length ? `<div class="panel stack small"><b>Merke</b><ul class="why-list">${f.hinweise.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
+    ${f.hinweise?.length ? `<div class="panel stack small"><b>Merke</b><ul class="why-list">${f.hinweise.map((h) => `<li>${nl(esc(h))}</li>`).join('')}</ul></div>` : ''}
     <button class="btn btn--primary btn--block" id="weiter">Weiter zu den Lücken</button>`;
   bindGesetz(view);
   view.querySelector('#weiter').onclick = () => { F.gelesen(f); go(`#/faelle/${f.id}/luecken`); };
@@ -156,12 +156,12 @@ function schreiben(view, f) {
     view.innerHTML = `${top(f, 'Punkteliste')}
       <p class="lead">Hake nur ab, was wirklich in deinem Text steht. Gedacht zählt nicht.</p>
       <div class="pfad-kleb"><div id="pf"></div><b id="sum"></b></div>
-      <details class="panel sv" open><summary><b>Dein Text</b></summary><div class="eigener">${esc(e.text)}</div></details>
+      <details class="panel sv" open><summary><b>Dein Text</b></summary><div class="eigener">${nl(esc(e.text), '', true)}</div></details>
       <div class="panel stack"><b>Deine Notizen im Vergleich</b>
         <div class="notiz-zeig"><div><span class="small muted">Du hast notiert</span>${absatz(e.fragen)}</div><div><span class="small muted">Gefragt war</span>${f.aufgaben.map((a) => `<p>${esc(a.id)}. ${esc(a.text)}</p>`).join('')}</div></div>
         <p class="small">${vergessen.length ? `<span class="muted">Nicht in deinen Notizen gefunden:</span> ${vergessen.map((n) => `§ ${esc(n)}`).join(', ')}` : 'Alle Paragrafen der Musterlösung standen in deinen Notizen.'}</p></div>
       ${f.aufgaben.map((a) => `<h2>Aufgabe ${esc(a.id)}</h2>${Object.entries(F.ARTEN).map(([k, l]) => { const ps = f.punkte.filter((p) => p.aufgabe === a.id && p.art === k); return ps.length ? `<h3 class="pl-kopf"><i class="kn kn--${k} an"></i>${l}</h3>${ps.map((p) => { const da = F.parasDesPunkts(p).some((n) => imText.has(n));
-        return `<div class="punkt punkt--${k}"><label><input type="checkbox" data-p="${p.id}" ${ok.has(p.id) ? 'checked' : ''}><span>${esc(p.text)}</span></label><div class="small muted">${esc(p.norm)}${da ? ' · Paragraf steht in deinem Text' : ''}</div><details class="small"><summary>So steht es in der Musterlösung</summary><p>${esc(satz.get(p.id) || '')}</p>${normChips([p.norm])}</details></div>`; }).join('')}` : ''; }).join('')}`).join('')}
+        return `<div class="punkt punkt--${k}"><label><input type="checkbox" data-p="${p.id}" ${ok.has(p.id) ? 'checked' : ''}><span>${esc(p.text)}</span></label><div class="small muted">${nlNorm(p.norm)}${da ? ' · Paragraf steht in deinem Text' : ''}</div><details class="small"><summary>So steht es in der Musterlösung</summary><p>${nl(esc(satz.get(p.id) || ''), p.norm)}</p>${normChips([p.norm])}</details></div>`; }).join('')}` : ''; }).join('')}`).join('')}
       <button class="btn btn--primary btn--block" id="fertig">Auswerten</button>`;
     bindGesetz(view);
     const neu = () => { view.querySelector('#pf').innerHTML = pfad(f, ok); view.querySelector('#sum').textContent = `${ok.size}/${f.punkte.length}`; };
@@ -199,7 +199,7 @@ function wiederholen(view) {
     bindGesetz(view, { klausur: true });
     view.querySelector('#antw').onsubmit = (ev) => {
       ev.preventDefault(); const ta = view.querySelector('textarea'); ta.readOnly = true; ev.target.querySelector('button').remove();
-      view.querySelector('#lsg').innerHTML = `<div class="a">${m ? `<dl class="muster"><dt>Norm</dt><dd>${esc(m.norm)}</dd><dt>Fehlendes Merkmal</dt><dd>${esc(m.merkmal)}</dd><dt>Tatsache</dt><dd>${esc(m.tatsache)}</dd></dl>` : `<p>${esc(p.text)}</p>`}${normChips([p.norm])}</div>
+      view.querySelector('#lsg').innerHTML = `<div class="a">${m ? `<dl class="muster"><dt>Norm</dt><dd>${nlNorm(m.norm)}</dd><dt>Fehlendes Merkmal</dt><dd>${nl(esc(m.merkmal), p.norm)}</dd><dt>Tatsache</dt><dd>${esc(m.tatsache)}</dd></dl>` : `<p>${nl(esc(p.text), p.norm)}</p>`}${normChips([p.norm])}</div>
         <div class="grade grade--2"><button data-ok="0"><b class="bad">Fehlte etwas</b><span>kommt gleich wieder</span></button><button data-ok="1"><b class="gut">Vollständig</b><span>größerer Abstand</span></button></div>`;
       bindGesetz(view);
       view.querySelectorAll('[data-ok]').forEach((b) => b.onclick = () => { const gut = b.dataset.ok === '1'; F.antwortWiederholung(f.id, p.id, gut); queue.shift(); if (gut) weg++; else queue.push(x); naechste(); window.scrollTo(0, 0); });

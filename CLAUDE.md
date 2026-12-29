@@ -80,7 +80,7 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 
 ## Stand (22.12.2026, v0.5.0)
 - Gesetzesleser: `js/normen.js` (Zitate erkennen), `js/gesetz.js` (Leser, eigener Cache `paragraf-gesetze`), `views/gesetze.js`. 19 Gesetze in `content/gesetze/` (gemeinfrei, § 5 UrhG).
-- Vor der Antwort nie Normen verlinken: nur der neutrale Knopf „§ Gesetz“. Im Klausurmodus ohne Volltextsuche.
+- Vor der Antwort nur Normen verlinken, die im Kartentext oder in der Frage selbst stehen (`nlFrage`); Antwortoptionen und Lösung erst danach. Im Klausurmodus ohne Volltextsuche.
 - Gesetze aktualisieren: `tools/gesetze/umwandeln.js` und `ablegen.py`. Neue Inhalte immer mit `node tools/pruefe-normen.mjs <dateien>` gegen das Gesetz prüfen.
 
 ## Stand (29.12.2026, v0.6.0)
@@ -109,3 +109,8 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 - AO-Grundgerüst geprüft, Inhaltsversion `2026-12-29d` (am 29.12.2026 online). USt-Grundgerüst (U-01 bis U-05) geprüft, Inhaltsversion `2026-12-29e` (online, Commit `eb856b4` im privaten Repository). ESt-Grundgerüst (E-01, E-02) geprüft, Inhaltsversion `2026-12-30` (Commit `f89b414`). Nächste Sitzung: BilR Stufe 1 (201 Einträge, in zwei Teilen). In ESt-Blöcken ab E-03 noch offen: „§ 19 Abs. 1 Nr.“ und „§ 15 Abs. 1 Nr.“ ohne Satz 1. Typische FT-Fehler: Übergangsfristen für 2024 (Art. 97 § 36 EGAO: 16 statt 14 Monate), § 177 Abs. 1/2 verwechselt, Sätze aus anderen Aufgabenteilen, „Schriftform“ statt schriftlich oder elektronisch.
 - **Upload ohne Anmeldung (Standard für Textkorrekturen):** im privaten Repository `python3 tools/supabase_patch.py <fach> <Commit des Online-Stands>` ausführen und das SQL über den Supabase-Connector laufen lassen. Es bricht ab, wenn der Online-Stand oder das Ergebnis nicht zur Prüfsumme passt. Neue oder entfallene Einträge kann es nicht: dafür der Weg über den Browser.
 - Typische FT-Fehler USt: alte Satzzählung (Gutschrift jetzt § 14 Abs. 2 Satz 5, Berichtigungszeitraum § 17 Abs. 1 Satz 8 UStG), § 14c Abs. 1 UStG bei Endverbrauchern (Abschn. 14c.1 Abs. 1a UStAE: keine Steuer). UStAE-Abschnitte sind unter `datenbank.nwb.de/Dokument/378652_<Abschnitt>___<Nr>/` lesbar.
+
+## Stand (30.12.2026, v0.9.0)
+- Paragrafen-Links überall: `nl(html, norm)` für Lösungstexte, `nlNorm(norm)` für Normzeilen, `nlFrage(html)` vor der Antwort, `gesetzButton(norm)` nach der Antwort direkt zum Paragrafen. Neue Ansichten immer mit einer dieser Funktionen und `bindGesetz`.
+- Kurzverweise ohne Gesetz löst `wahl(norm)` in `js/normen.js` nur bei Eindeutigkeit auf. ZPO, StGB, StPO, InsO (`EXTERN`) öffnen die amtliche Seite im Internet.
+- Tests: `node tools/test/normlinks.mjs ../paragraf-inhalte/*.json` (mindestens 99 %), `python3 tools/test/normlinks.py ../paragraf-inhalte/{ao,ust,est,bilr,bdg}.json`.

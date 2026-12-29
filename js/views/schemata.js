@@ -1,7 +1,8 @@
 import { db, fachName, blockById } from '../content.js';
 import { CONFIG } from '../config.js';
 import { esc, rich } from '../ui.js';
-import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
+import { onlyLaw } from '../normen.js';
+import { gesetzButton, bindGesetz, nl, nlFrage } from '../gesetz.js';
 import { herkunft } from '../marken.js';
 
 let fach = null;
@@ -26,10 +27,11 @@ function detail(view, s) {
   let mode = 'lesen', revealed = 0;
   const draw = () => {
     const recall = mode === 'abrufen';
+    const alle = s.schritte.map((x) => x.norm || '').join('; '), sn = (st) => (onlyLaw(st.norm) ? st.norm : alle); // Schritt ohne Gesetz: aus dem ganzen Schema
     view.innerHTML = `
       <div class="session-top"><a class="btn btn--ghost" href="#/schemata" aria-label="Zur Übersicht">←</a><span class="small muted">${fachName(s.fach)}${s.block ? ` · ${esc(s.block)} ${esc(blockById(s.block)?.titel || '')}` : ''}</span><span class="spacer"></span>${gesetzButton()}</div>
       <h1>${esc(s.titel)}</h1>
-      ${s.einleitung ? `<p class="lead">${esc(s.einleitung)}</p>` : ''}
+      ${s.einleitung ? `<p class="lead">${nlFrage(esc(s.einleitung))}</p>` : ''}
       <div class="chips" role="group" aria-label="Modus">
         <button class="chip" data-m="lesen" aria-pressed="${!recall}">Lesen</button>
         <button class="chip" data-m="abrufen" aria-pressed="${recall}">Aus dem Kopf</button>
@@ -41,14 +43,14 @@ function detail(view, s) {
           const hidden = recall && i === revealed;
           return `<li class="step ${recall && i < revealed ? 'done' : ''} ${hidden ? 'current' : ''}">
             ${hidden ? `<button class="btn" id="reveal">Schritt ${i + 1} aufdecken</button>` : `
-            <h3>${nl(esc(st.titel || st.norm || `Schritt ${i + 1}`), st.norm, true)}</h3>
-            ${st.norm && st.titel ? `<div class="norm">${nl(esc(st.norm), st.norm, true)}</div>` : ''}
-            ${st.detail ? `<div class="detail">${nl(rich(st.detail), st.norm)}</div>` : ''}
-            ${st.falle ? `<div class="trap"><b>Klausurfalle:</b> ${nl(esc(st.falle), st.norm)}</div>` : ''}`}
+            <h3>${nl(esc(st.titel || st.norm || `Schritt ${i + 1}`), sn(st))}</h3>
+            ${st.norm && st.titel ? `<div class="norm">${nl(esc(st.norm), sn(st))}</div>` : ''}
+            ${st.detail ? `<div class="detail">${nl(rich(st.detail), sn(st))}</div>` : ''}
+            ${st.falle ? `<div class="trap"><b>Klausurfalle:</b> ${nl(esc(st.falle), sn(st))}</div>` : ''}`}
           </li>`; }).join('')}
       </ol>
       ${recall && revealed >= s.schritte.length ? '<div class="panel"><b>Schema vollständig.</b> <span class="muted">Wie viele Schritte hattest du richtig im Kopf?</span></div>' : ''}
-      ${s.hinweise?.length ? `<div class="panel stack small"><b>Hinweise</b><ul class="why-list">${s.hinweise.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
+      ${s.hinweise?.length ? `<div class="panel stack small"><b>Hinweise</b><ul class="why-list">${s.hinweise.map((h) => `<li>${nl(esc(h), alle)}</li>`).join('')}</ul></div>` : ''}
       ${s.quelle ? `<p class="small muted">Grundlage: ${esc(s.quelle)}</p>` : ''}${herkunft(s)}`;
     view.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { mode = b.dataset.m; revealed = 0; draw(); });
     bindGesetz(view);

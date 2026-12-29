@@ -12,7 +12,8 @@
 - Vergessene Punkte kommen wieder: 1, 3, 7, 14, 30, 60 Tage. Ein Fehler setzt auf Anfang.
 - „Heute“ ist eine kurze Liste zum Abarbeiten mit genau einem Hauptknopf. Der Plan verteilt Versäumtes neu, statt Rückstände anzuhäufen.
 - Gemessen wird die Lernzeit je Woche, keine Tagesserie. Ein freier Tag ist kein Fehler.
-- Vor der Antwort nie Normen verraten. Das Gesetz ist wie in der Klausur jederzeit offen.
+- Jeder sichtbare Paragraf ist antippbar und öffnet genau die Stelle (Absatz, Satz, Nummer). Kein Verweis ist besser als ein falscher.
+- Vor der Antwort nie Normen verraten: antippbar ist dann nur, was in Karte oder Frage schon ausgeschrieben steht. Das Gesetz ist wie in der Klausur jederzeit offen.
 - Automatische Hinweise („Paragraf steht in deinem Text“) bewerten nie. Die Entscheidung trifft der Lernende.
 - Fachlich nichts raten: vollständige Normangabe, Gesetz, Verwaltung und Rechtsprechung getrennt, Unsicheres vorher klären.
 - Offline voll nutzbar, auf iPhone und iPad gleich gut.

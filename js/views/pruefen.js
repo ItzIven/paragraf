@@ -2,7 +2,7 @@ import { progress, commit } from '../store.js';
 import { db, raw, questionsFor, blockById, fachName, loginHint } from '../content.js';
 import { CONFIG } from '../config.js';
 import { esc, rich, shuffle, pct, toast, zahl } from '../ui.js';
-import { gesetzButton, bindGesetz, normChips, nl } from '../gesetz.js';
+import { gesetzButton, bindGesetz, normChips, nl, nlNorm, nlFrage } from '../gesetz.js';
 import { flag, flagButtons, bindFlags, herkunft } from '../marken.js';
 import { blockTable, pill, trendText } from '../stats.js';
 
@@ -103,13 +103,13 @@ function runde(view, t, filter = 'alle') {
   const answerText = (q, m) => {
     if (q.typ === 'rechnen') return m === '' || m == null ? '–' : `${m}${q.einheit ? ' ' + q.einheit : ''}`;
     const sel = (m || []).map((i) => q.optionen[i]).filter(Boolean);
-    return sel.length ? sel.map((o) => esc(o.text)).join('; ') : '– (keine Antwort)';
+    return sel.length ? sel.map((o) => nl(esc(o.text), q.norm)).join('; ') : '– (keine Antwort)';
   };
-  const rightText = (q) => (q.typ === 'rechnen' ? zahl(q.loesung, q.einheit) : q.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; '));
-  const whyText = (q, m) => (q.typ === 'rechnen' ? [] : (m || []).map((i) => q.optionen[i]).filter((o) => o && !o.richtig && o.warum).map((o) => `<li><b>${esc(o.text)}:</b> ${esc(o.warum)}</li>`));
+  const rightText = (q) => (q.typ === 'rechnen' ? zahl(q.loesung, q.einheit) : q.optionen.filter((o) => o.richtig).map((o) => nl(esc(o.text), q.norm)).join('; '));
+  const whyText = (q, m) => (q.typ === 'rechnen' ? [] : (m || []).map((i) => q.optionen[i]).filter((o) => o && !o.richtig && o.warum).map((o) => `<li><b>${nl(esc(o.text), q.norm)}:</b> ${nl(esc(o.warum), q.norm)}</li>`));
   const sv = (q) => {
     const first = q.fall ? raw.questions.find((x) => x.fall === q.fall && x.schritt === 1) : null;
-    return `${first?.fallSachverhalt ? `<details class="fall-sv"><summary>Sachverhalt des Falls</summary><div class="small">${rich(first.fallSachverhalt)}</div></details>` : ''}${q.sachverhalt ? `<div class="small">${rich(q.sachverhalt)}</div>` : ''}`;
+    return `${first?.fallSachverhalt ? `<details class="fall-sv"><summary>Sachverhalt des Falls</summary><div class="small">${nlFrage(rich(first.fallSachverhalt))}</div></details>` : ''}${q.sachverhalt ? `<div class="small">${nl(rich(q.sachverhalt), q.norm)}</div>` : ''}`;
   };
   view.innerHTML = `
     <div class="head"><div><h1>${e.mode === 'klausur' ? 'Klausurrunde' : 'Trainingsrunde'}</h1><div class="sub">${fmtDate(e.t)} · ${resultText(e)} · ${e.right} von ${e.n} richtig</div></div></div>
@@ -123,8 +123,8 @@ function runde(view, t, filter = 'alle') {
           <div><b>Deine Antwort:</b> ${answerText(q, it.m)}</div>
           ${it.ok ? '' : `<div><b>Richtig:</b> ${rightText(q)}</div>`}
           ${why.length ? `<ul class="why-list">${why.join('')}</ul>` : ''}
-          ${q.erklaerung ? `<div>${rich(q.erklaerung)}</div>` : ''}
-          ${q.norm ? `<div class="muted">${esc(q.norm)}</div>${normChips([q.norm])}` : ''}
+          ${q.erklaerung ? `<div>${nl(rich(q.erklaerung), q.norm)}</div>` : ''}
+          ${q.norm ? `<div class="muted">${nlNorm(q.norm)}</div>${normChips([q.norm])}` : ''}
         </div></details>`; }).join('') || '<div class="empty">Keine Fragen in dieser Auswahl.</div>'}</div>
     <div class="btn-row" style="margin-top:16px">${wrong.length ? '<button class="btn btn--primary" id="redo">Falsche Fragen üben</button>' : ''}<a class="btn" href="#/pruefen">Zurück</a></div>`;
   view.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => runde(view, t, b.dataset.f));
@@ -153,24 +153,27 @@ function run(view, { mode, pool, title }) {
     if (i >= qs.length) return finish();
     const q = qs[i], calc = q.typ === 'rechnen', multi = !calc && q.optionen.filter((o) => o.richtig).length > 1;
     view.innerHTML = `
-      <div class="session-top"><a class="btn btn--ghost" href="#/pruefen" aria-label="Abbrechen">✕</a><div class="bar"><i style="width:${(i / qs.length) * 100}%"></i></div><span class="small muted">${i + 1}/${qs.length}</span>${end ? '<span class="timer" id="timer"></span>' : ''}${gesetzButton()}</div>
+      <div class="session-top"><a class="btn btn--ghost" href="#/pruefen" aria-label="Abbrechen">✕</a><div class="bar"><i style="width:${(i / qs.length) * 100}%"></i></div><span class="small muted">${i + 1}/${qs.length}</span>${end ? '<span class="timer" id="timer"></span>' : ''}${gesetzButton(checked && q.norm)}</div>
       <div class="flash">
         <div class="ruled"><div class="margin">${esc(q.block || q.fach)}<br><span class="muted">${'●'.repeat(pts(q))}</span></div><div class="body">
           ${q.fall ? (() => { const steps = raw.questions.filter((x) => x.fall === q.fall).sort((a, b) => a.schritt - b.schritt); const first = steps[0]; const k = q.schritt || steps.findIndex((x) => x.id === q.id) + 1;
-            return `<div class="fall-tag">Fall · Schritt ${k} von ${steps.length}</div>${first.fallSachverhalt ? `<details class="fall-sv" ${k === 1 ? 'open' : ''}><summary>Sachverhalt</summary><div class="small">${rich(first.fallSachverhalt)}</div></details>` : ''}`; })() : ''}
-          ${q.sachverhalt ? `<div class="small" style="margin-bottom:8px">${rich(q.sachverhalt)}</div>` : ''}
-          <div class="q">${rich(q.frage)}</div>
+            return `<div class="fall-tag">Fall · Schritt ${k} von ${steps.length}</div>${first.fallSachverhalt ? `<details class="fall-sv" ${k === 1 ? 'open' : ''}><summary>Sachverhalt</summary><div class="small">${nlFrage(rich(first.fallSachverhalt))}</div></details>` : ''}`; })() : ''}
+          ${q.sachverhalt ? `<div class="small" style="margin-bottom:8px">${checked ? nl(rich(q.sachverhalt), q.norm) : nlFrage(rich(q.sachverhalt))}</div>` : ''}
+          <div class="q">${checked ? nl(rich(q.frage), q.norm) : nlFrage(rich(q.frage))}</div>
           <div class="small muted">${calc ? `Ergebnis eingeben${q.einheit ? ' in ' + esc(q.einheit) : ''}.` : multi ? 'Mehrere Antworten können richtig sein.' : 'Eine Antwort ist richtig.'}</div>
         </div></div>
         ${calc ? `<div class="calc"><input id="calc" inputmode="decimal" autocomplete="off" placeholder="z. B. 111,50" value="${esc(typed)}" ${checked ? 'disabled' : ''} aria-label="Ergebnis">${checked ? '' : '<button type="button" class="btn btn--ghost" id="sign" aria-label="Vorzeichen wechseln">±</button>'}${q.einheit ? `<span>${esc(q.einheit)}</span>` : ''}</div>${checked ? `<div class="calc-res ${isRight(q) ? 'right' : 'wrong'}">${isRight(q) ? 'Richtig' : 'Richtig wäre'}: ${fmt(q)}</div>` : ''}` : ''}
         <div class="opts">${q.order.map((o, k) => {
           const cls = checked ? (o.richtig ? 'right' : picked.has(o.i) ? 'wrong' : '') : '';
-          return `<button class="opt ${cls}" data-i="${o.i}" aria-pressed="${picked.has(o.i)}" ${checked ? 'disabled' : ''}><span class="k">${String.fromCharCode(65 + k)}</span><span>${esc(o.text)}</span>${checked && o.warum ? `<span class="why">${esc(o.warum)}</span>` : ''}</button>`; }).join('')}</div>
-        ${checked && (q.erklaerung || q.norm) ? `<div class="ruled a"><div class="margin">${esc(q.norm || '')}</div><div class="body">${nl(rich(q.erklaerung || ''), q.norm)}${q.quelle ? `<div class="src">Fundstelle: ${esc(q.quelle)}</div>` : ''}${herkunft(q)}</div></div>` : ''}
+          const kn = `<span class="k">${String.fromCharCode(65 + k)}</span>`;
+          return checked // nach der Antwort kein Knopf mehr, damit die Paragrafen darin antippbar sind
+            ? `<div class="opt ${cls} ${picked.has(o.i) ? 'gewaehlt' : ''}">${kn}<span>${picked.has(o.i) ? '<span class="sr">Deine Antwort: </span>' : ''}${nl(esc(o.text), q.norm)}</span>${o.warum ? `<span class="why">${nl(esc(o.warum), q.norm)}</span>` : ''}</div>`
+            : `<button class="opt" data-i="${o.i}" aria-pressed="${picked.has(o.i)}">${kn}<span>${esc(o.text)}</span></button>`; }).join('')}</div>
+        ${checked && (q.erklaerung || q.norm) ? `<div class="ruled a"><div class="margin">${nlNorm(q.norm)}</div><div class="body">${nl(rich(q.erklaerung || ''), q.norm)}${q.quelle ? `<div class="src">Fundstelle: ${esc(q.quelle)}</div>` : ''}${herkunft(q)}</div></div>` : ''}
         ${checked ? normChips([q.norm, ...(q.optionen || []).filter((o) => o.richtig && /§/.test(o.text)).map((o) => o.text)]) + flagButtons(q.id) : ''}
       </div>
       <button class="btn btn--primary btn--block" id="next" style="margin-top:14px" ${picked.size || checked || (calc && typed.trim()) ? '' : 'disabled'}>${mode === 'training' && !checked ? 'Antwort prüfen' : i + 1 < qs.length ? 'Nächste Frage' : 'Auswerten'}</button>`;
-    view.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
+    view.querySelectorAll('button.opt').forEach((b) => b.onclick = () => {
       const k = Number(b.dataset.i);
       if (multi) picked.has(k) ? picked.delete(k) : picked.add(k); else picked = new Set([k]);
       draw();
@@ -231,7 +234,7 @@ function run(view, { mode, pool, title }) {
       </div>
       <h2>Nach Lernblock</h2>
       <table class="table"><tr><th>Block</th><th>Richtig</th></tr>${Object.entries(perBlock).map(([b, [r, n]]) => `<tr><td><a href="#/bloecke/${b}">${esc(b)}</a> ${esc(blockById(b)?.titel || fachName(b))}</td><td>${r}/${n}</td></tr>`).join('')}</table>
-      ${mode === 'klausur' ? `<h2>Lösungen</h2>${answers.map(({ q, ok }) => `<details class="panel" style="margin-bottom:8px"><summary>${ok ? '✓' : '✗'} ${esc(q.frage)}</summary><div class="small" style="margin-top:8px"><b>Richtig:</b> ${q.typ === 'rechnen' ? fmt(q) : q.optionen.filter((o) => o.richtig).map((o) => esc(o.text)).join('; ')}</div>${q.erklaerung ? `<div class="small">${rich(q.erklaerung)}</div>` : ''}${q.norm ? `<div class="small muted">${esc(q.norm)}</div>${normChips([q.norm])}` : ''}</details>`).join('')}` : ''}
+      ${mode === 'klausur' ? `<h2>Lösungen</h2>${answers.map(({ q, ok }) => `<details class="panel" style="margin-bottom:8px"><summary>${ok ? '✓' : '✗'} ${esc(q.frage)}</summary><div class="small" style="margin-top:8px"><b>Richtig:</b> ${q.typ === 'rechnen' ? fmt(q) : q.optionen.filter((o) => o.richtig).map((o) => nl(esc(o.text), q.norm)).join('; ')}</div>${q.erklaerung ? `<div class="small">${nl(rich(q.erklaerung), q.norm)}</div>` : ''}${q.norm ? `<div class="small muted">${nlNorm(q.norm)}</div>${normChips([q.norm])}` : ''}</details>`).join('')}` : ''}
       <div class="btn-row" style="margin-top:16px"><a class="btn btn--primary" href="#/pruefen">Neue Runde</a><a class="btn" href="#/pruefen/runde/${progress.exams.at(-1).t}">Runde im Detail</a><a class="btn" href="#/karten/faellig">Karten lernen</a></div>`;
     bindGesetz(view);
   };
