@@ -5,12 +5,19 @@ import { esc, rich, shuffle, pct, toast, zahl } from '../ui.js';
 import { gesetzButton, bindGesetz, normChips, nl, nlNorm, nlFrage } from '../gesetz.js';
 import { flag, flagButtons, bindFlags, herkunft } from '../marken.js';
 import { blockTable, pill, trendText } from '../stats.js';
+import { GRUPPEN, mischen, zweigVon } from '../mischen.js';
 
-// #/pruefen · #/pruefen/block/<id>
+// #/pruefen · #/pruefen/block/<id> · #/pruefen/mix/<gruppe>
 const cfg = { mode: 'training', n: 10, faecher: null, art: 'alle' };
 
 export function render(view, [kind, arg]) {
   if (kind === 'runde') return runde(view, Number(arg));
+  if (kind === 'mix') {
+    const g = GRUPPEN.find((x) => x.id === arg);
+    // zuletzt falsch zuerst, dann nie beantwortet, dann richtig
+    const rang = (q) => { const l = progress.answers[q.id]?.ok?.at(-1); return (l === false ? 0 : l === undefined ? 1 : 2) + Math.random(); };
+    return run(view, { mode: 'training', pool: g ? mischen(g, questionsFor({}), 12, rang) : [], title: `Gemischt: ${g?.titel || ''}`, gruppe: g });
+  }
   if (kind === 'block') {
     // Fälle immer vollständig: Schritte aus anderen Blöcken mitnehmen
     const own = questionsFor({ block: arg }); const falls = new Set(own.map((q) => q.fall).filter(Boolean));
@@ -30,6 +37,7 @@ export function render(view, [kind, arg]) {
     <div class="head"><div><h1>Wissen prüfen</h1><div class="sub">${pool.length} Fragen in der Auswahl</div></div></div>
     ${loginHint()}
     <a class="panel fall-link" href="#/faelle"><span><b>Falltrainer</b><br><span class="small muted">Ganze Fälle schreiben und Punkt für Punkt vergleichen</span></span><span class="btn">Öffnen</span></a>
+    ${mixListe()}
     <div class="mode-pick" role="group" aria-label="Modus">
       <button data-mode="training" aria-pressed="${cfg.mode === 'training'}"><h3>Training</h3><span class="small muted">Nach jeder Frage siehst du die Lösung mit Norm und Begründung.</span></button>
       <button data-mode="klausur" aria-pressed="${cfg.mode === 'klausur'}"><h3>Klausurmodus</h3><span class="small muted">Mit Zeitlimit, Punkten und Notenpunkten, Auswertung erst am Ende.</span></button>
@@ -78,6 +86,14 @@ const pts = (q) => q.punkte ?? q.niveau ?? 2;
 
 const fmtDate = (t) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const resultText = (e) => (e.max ? `${pct(e.got, e.max)} % · ${e.np} NP` : `${pct(e.right, e.n)} %`);
+
+function mixListe() {
+  const alle = questionsFor({});
+  const da = GRUPPEN.filter((g) => mischen(g, alle, 2).length);
+  if (!da.length) return '';
+  return `<details class="panel mix-liste"><summary><b>Gemischte Runden</b><br><span class="small muted">Verwechselbare Normen gegeneinander, 12 Fragen</span></summary>
+    <div class="chips" style="margin-top:10px">${da.map((g) => `<a class="chip" href="#/pruefen/mix/${g.id}">${g.fach} · ${esc(g.titel)}</a>`).join('')}</div></details>`;
+}
 
 function weak() {
   const rows = blockTable(30, 3);
@@ -135,7 +151,7 @@ function runde(view, t, filter = 'alle') {
   });
 }
 
-function run(view, { mode, pool, title }) {
+function run(view, { mode, pool, title, gruppe }) {
   const qs = pool.map((q) => ({ ...q, order: q.typ === 'rechnen' ? [] : shuffle(q.optionen.map((o, i) => ({ ...o, i }))) }));
   let typed = '';
   const answers = []; // { q, picked: [i], ok }
@@ -155,7 +171,7 @@ function run(view, { mode, pool, title }) {
     view.innerHTML = `
       <div class="session-top"><a class="btn btn--ghost" href="#/pruefen" aria-label="Abbrechen">✕</a><div class="bar"><i style="width:${(i / qs.length) * 100}%"></i></div><span class="small muted">${i + 1}/${qs.length}</span>${end ? '<span class="timer" id="timer"></span>' : ''}${gesetzButton(checked && q.norm)}</div>
       <div class="flash">
-        <div class="ruled"><div class="margin">${esc(q.block || q.fach)}<br><span class="muted">${'●'.repeat(pts(q))}</span></div><div class="body">
+        <div class="ruled"><div class="margin">${esc(gruppe && !checked ? q.fach : q.block || q.fach)}<br><span class="muted">${'●'.repeat(pts(q))}</span></div><div class="body">
           ${q.fall ? (() => { const steps = raw.questions.filter((x) => x.fall === q.fall).sort((a, b) => a.schritt - b.schritt); const first = steps[0]; const k = q.schritt || steps.findIndex((x) => x.id === q.id) + 1;
             return `<div class="fall-tag">Fall · Schritt ${k} von ${steps.length}</div>${first.fallSachverhalt ? `<details class="fall-sv" ${k === 1 ? 'open' : ''}><summary>Sachverhalt</summary><div class="small">${nlFrage(rich(first.fallSachverhalt))}</div></details>` : ''}`; })() : ''}
           ${q.sachverhalt ? `<div class="small" style="margin-bottom:8px">${checked ? nl(rich(q.sachverhalt), q.norm) : nlFrage(rich(q.sachverhalt))}</div>` : ''}
@@ -170,6 +186,7 @@ function run(view, { mode, pool, title }) {
             ? `<div class="opt ${cls} ${picked.has(o.i) ? 'gewaehlt' : ''}">${kn}<span>${picked.has(o.i) ? '<span class="sr">Deine Antwort: </span>' : ''}${nl(esc(o.text), q.norm)}</span>${o.warum ? `<span class="why">${nl(esc(o.warum), q.norm)}</span>` : ''}</div>`
             : `<button class="opt" data-i="${o.i}" aria-pressed="${picked.has(o.i)}">${kn}<span>${esc(o.text)}</span></button>`; }).join('')}</div>
         ${checked && (q.erklaerung || q.norm) ? `<div class="ruled a"><div class="margin">${nlNorm(q.norm)}</div><div class="body">${nl(rich(q.erklaerung || ''), q.norm)}${q.quelle ? `<div class="src">Fundstelle: ${esc(q.quelle)}</div>` : ''}${herkunft(q)}</div></div>` : ''}
+        ${checked && gruppe && zweigVon(gruppe, q) ? `<div class="panel small"><b>Abgrenzung</b><ul class="why-list">${gruppe.zweige.map((x) => `<li>${x === zweigVon(gruppe, q) ? '<b>' : ''}${nlNorm(x.name)}: ${esc(x.merk)}${x === zweigVon(gruppe, q) ? '</b> (hier)' : ''}</li>`).join('')}</ul></div>` : ''}
         ${checked ? normChips([q.norm, ...(q.optionen || []).filter((o) => o.richtig && /§/.test(o.text)).map((o) => o.text)]) + flagButtons(q.id) : ''}
       </div>
       <button class="btn btn--primary btn--block" id="next" style="margin-top:14px" ${picked.size || checked || (calc && typed.trim()) ? '' : 'disabled'}>${mode === 'training' && !checked ? 'Antwort prüfen' : i + 1 < qs.length ? 'Nächste Frage' : 'Auswerten'}</button>`;
