@@ -124,3 +124,7 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 ## Stand (01.01.2027, v0.11.0)
 - Gemischte Runden: `js/mischen.js` (Gruppen, Abgrenzungstexte, Ziehung), Route `#/pruefen/mix/<gruppe>`. Zuordnung über die erste Normangabe der Frage, Fälle bleiben außen vor.
 - Tests: `node tools/test/mischen.mjs ../paragraf-inhalte/{ao,ust,est,bilr,bdg}.json`, `python3 tools/test/mischen.py <dieselben Dateien>`.
+
+## Stand (01.01.2027, Etappe 4, AO fertig)
+- AO vollständig geprüft (334/334), Inhaltsversion `2027-01-01d` (online, Commit `07249e9` im privaten Repository). Offen: USt, ESt, BilR Stufe 2/3 und BdG.
+- Typische FT-Fehler AO: verlängerte Karenzzeit beim Zinslauf 2020–2024 vergessen (Art. 97 § 36 Abs. 3 EGAO), neuer § 171 Abs. 4 auf Steuern vor 2025 angewandt (Art. 97 § 37 Abs. 2 EGAO), § 347 Abs. 1 Satz 1 Nr. 2 statt Nr. 1 bei Vollstreckung von Steuern, Rechtsprechung als Gesetzestext dargestellt.
