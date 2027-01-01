@@ -134,6 +134,6 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 - Typische FT-Fehler USt Stufe 2: § 18a Abs. 1 (Grundfall Monat, nicht Quartal), Ausnahmen in § 3c Abs. 5, § 25b Abs. 2 Nr. 2 (USt-IdNr. eines anderen Staats als Beginn und Ende), USt 1 TG als Voraussetzung statt als Nachweis dargestellt (§ 13b Abs. 5), „B2C“ bei Restaurationsleistungen (§ 3a Abs. 3 Nr. 3a Buchst. a UStG: gilt für alle Empfänger).
 
 ## Stand (01.01.2027, Etappe 4, USt fertig)
-- USt vollständig geprüft (249/249), Inhaltsversion `2027-01-01f`. Offen: ESt ab E-03, BilR Stufe 2/3, BdG.
+- USt vollständig geprüft (249/249), Inhaltsversion `2027-01-01f` (online, Commit `2392e8c` im privaten Repository). Offen: ESt ab E-03, BilR Stufe 2/3, BdG.
 - Typische FT-Fehler in U-12/U-14: § 25a Abs. 7 Nr. 1 Buchst. b betrifft die ig. Lieferung (nicht den Erwerb) neuer Fahrzeuge; zerlegte Teile sind differenzbesteuerungsfähig (Abschn. 25a.1 Abs. 4a UStAE); Forderungsabtretung unter Nennwert (Abschn. 17.1 Abs. 6); beim Gesamtumsatz auch § 4 Nr. 8–10 beachten.
 - Die UStAE-Handausgabe 2024 nennt in Abschn. 25a.1 noch 500 €; § 25a Abs. 4 UStG gilt seit 2025 mit 750 €.
