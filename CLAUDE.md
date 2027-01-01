@@ -128,3 +128,7 @@ Obsidian-Vault „Studium“ (Pfad in `CLAUDE.local.md`):
 ## Stand (01.01.2027, Etappe 4, AO fertig)
 - AO vollständig geprüft (334/334), Inhaltsversion `2027-01-01d` (online, Commit `07249e9` im privaten Repository). Offen: USt, ESt, BilR Stufe 2/3 und BdG.
 - Typische FT-Fehler AO: verlängerte Karenzzeit beim Zinslauf 2020–2024 vergessen (Art. 97 § 36 Abs. 3 EGAO), neuer § 171 Abs. 4 auf Steuern vor 2025 angewandt (Art. 97 § 37 Abs. 2 EGAO), § 347 Abs. 1 Satz 1 Nr. 2 statt Nr. 1 bei Vollstreckung von Steuern, Rechtsprechung als Gesetzestext dargestellt.
+
+## Stand (01.01.2027, Etappe 4, USt U-06 bis U-11)
+- USt 221/249 geprüft, Inhaltsversion `2027-01-01e` (online, Commit `1b45de2` im privaten Repository). Offen: USt U-12/U-14 (28), ESt, BilR Stufe 2/3, BdG.
+- Typische FT-Fehler USt Stufe 2: § 18a Abs. 1 (Grundfall Monat, nicht Quartal), Ausnahmen in § 3c Abs. 5, § 25b Abs. 2 Nr. 2 (USt-IdNr. eines anderen Staats als Beginn und Ende), USt 1 TG als Voraussetzung statt als Nachweis dargestellt (§ 13b Abs. 5), „B2C“ bei Restaurationsleistungen (§ 3a Abs. 3 Nr. 3a Buchst. a UStG: gilt für alle Empfänger).
